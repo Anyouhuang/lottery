@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>摸彩抽獎</title>
+<meta name="theme-color" content="#0a0f1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="摸彩抽獎">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-512.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--bg:#0a0f1f;--bg2:#141b33;--tile:#172040;--line:#2f3b66;--fg:#f7f8fc;--muted:#a9b2d0;--accent:#ffd166;--good:#5eead4;--bad:#ff5a5a;--info:#7cb4ff}
 *{box-sizing:border-box}
@@ -133,7 +140,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 <div id="setup" class="screen active">
  <div class="wrap">
   <h1>摸彩抽獎｜設定</h1>
-  <p class="sub">完全離線。設定與結果會存在這台電腦的瀏覽器裡；要換電腦請先「匯出備份」再到另一台「匯入備份」。　<button id="helpBtn2" class="sm">第一次用？看使用教學</button></p>
+  <p class="sub">有網路時開過一次，之後沒有網路也能打開。設定與結果會存在這台裝置的瀏覽器裡；要換裝置請先「匯出備份」再到另一台「匯入備份」。　<button id="helpBtn2" class="sm">第一次用？看使用教學</button></p>
 
   <div class="card">
    <h2>1. 號碼來源</h2>
@@ -247,7 +254,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <h3>出錯或當機</h3>
  <ol start="8">
   <li>數量打錯已經抽下去：按「<b>撤銷上一輪</b>」→ 確認，整輪作廢、號碼回池，再重抽一次。</li>
-  <li>瀏覽器關掉、電腦重開：<b>重新打開檔案，結果都還在</b>，接著抽即可。程式完全不需要網路。</li>
+  <li>瀏覽器關掉、電腦重開：<b>重新打開這個網頁，結果都還在</b>，接著抽即可。開過一次之後，現場沒有網路也能打開。</li>
   <li>結束後按「<b>清單／匯出</b>」→ 匯出 CSV 或複製文字，拿去簽收。中途也可以按「匯出備份」把進度存到隨身碟。</li>
  </ol>
  <h3>其他按鈕</h3>
@@ -766,6 +773,8 @@ document.addEventListener('keydown',e=>{
 /* ---------- 啟動 ---------- */
 load();
 show(S.ready?'draw':'setup');
+// 離線支援：開過一次之後，沒有網路也能再打開（sw.js）
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
