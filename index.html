@@ -57,9 +57,13 @@ h1{margin:0 0 6px;font-size:26px}
 .tile.empty .num{color:var(--muted)}
 .tile .badge{position:absolute;top:.8vmin;right:1vmin;background:var(--good);color:#06302a;font-weight:800;font-size:2.2vmin;padding:.2vmin 1vmin;border-radius:1vmin}
 .tile.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
-.tile.spin .num{color:#7f8bb8}
-.tile.spin .badge{visibility:hidden}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* 抽獎動畫：彩球從上方掉進每格的洞裡，進洞後才亮出號碼 */
+.tile.hole .num,.tile.hole .badge{visibility:hidden}
+.tile.hole::before{content:"";position:absolute;left:50%;top:50%;width:var(--hole,60%);height:var(--hole,60%);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 36%,#02040b 52%,#0b1228 80%,#27335c 100%);box-shadow:inset 0 .8vmin 1.8vmin #000,0 0 0 .35vmin #3a4877}
+.balls{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ball{position:absolute;will-change:transform}
+.ball i{display:block;width:100%;height:100%;border-radius:50%;will-change:transform,opacity;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0,rgba(255,255,255,.2) 16%,transparent 38%),radial-gradient(circle at 50% 50%,transparent 52%,rgba(0,0,0,.38) 100%),var(--c,#ffd166);box-shadow:0 .7vmin 1.6vmin rgba(0,0,0,.5)}
 /* 號碼池／開場畫面 */
 .pv{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:1.6vh;overflow:hidden}
 .pv .ttl{font-size:6.5vmin;font-weight:900;color:#fff;text-align:center;line-height:1.2}
@@ -233,7 +237,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <h3>每一輪（主持人說要抽幾個）</h3>
  <ol start="3">
   <li>左下角黃框「<b>本輪抽 ＿ 個</b>」填數字，黃色按鈕會跟著顯示「抽獎 N 個」，先確認這個數字再按。</li>
-  <li>按 <span class="k">Enter</span> 或點黃色按鈕 → 號碼滾動後自動停下。趕時間按 <span class="k">Space</span> 直接跳過動畫。</li>
+  <li>按 <span class="k">Enter</span> 或點黃色按鈕 → 彩球一顆顆掉進洞裡，進洞後亮出號碼。趕時間按 <span class="k">Space</span> 直接跳過動畫。</li>
   <li>布幕最上面是<b>目前獎項</b>，第二排「<b>本組還剩 / 全場還剩</b>」每輪自動更新，主持人看這兩個數字講話。</li>
  </ol>
  <h3>有人不在場</h3>
@@ -547,19 +551,40 @@ function primaryAction(){
   const round=Core.draw(S,S.currentGroupId,n); S.lastN=n; poolView=false; save();
   renderHeader(); renderStage(); startAnim(round);
 }
+const BALL_COLORS=['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6'];
+const FALL_MS=850;    // 一顆球從出現到進洞的時間
+// 一顆彩球：從舞台上緣掉下來，在洞口彈一下，縮小沉進洞裡
+function dropBall(layer,t,delay,color){
+  const stage=$('stage'),d=Math.round(Math.min(t.offsetWidth,t.offsetHeight)*0.6);
+  const cx=t.offsetLeft+t.offsetWidth/2,cy=t.offsetTop+t.offsetHeight/2;
+  const x0=Math.max(d/2,Math.min(stage.clientWidth-d/2,cx+(Math.random()-.5)*stage.clientWidth*.3));
+  const b=document.createElement('div'),i=document.createElement('i');
+  b.className='ball'; b.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(cx-d/2)+'px;top:'+(cy-d/2)+'px';
+  i.style.setProperty('--c',color); b.appendChild(i); layer.appendChild(b);
+  if(!b.animate){ b.remove(); return; }
+  const o={duration:FALL_MS,delay:delay,fill:'both'},top=-(cy+d),hop=-t.offsetHeight*.16;
+  b.animate([{transform:'translateX('+(x0-cx)+'px)'},{transform:'translateX(0)',offset:.62},{transform:'translateX(0)'}],o);
+  i.animate([
+    {transform:'translateY('+top+'px) scale(1)',opacity:1,easing:'cubic-bezier(.45,0,.9,.55)'},
+    {transform:'translateY(0) scale(1)',opacity:1,offset:.62,easing:'cubic-bezier(.2,.6,.4,1)'},
+    {transform:'translateY('+hop+'px) scale(1)',opacity:1,offset:.78,easing:'cubic-bezier(.6,0,.9,.5)'},
+    {transform:'translateY(0) scale(.96)',opacity:1,offset:.9,easing:'ease-in'},
+    {transform:'translateY(0) scale(.35)',opacity:0}
+  ],o);
+}
 function startAnim(round,idxs,baseDelay,onDone){
-  const all=Array.from($('stage').querySelectorAll('.tile'));
+  const stage=$('stage'),all=Array.from(stage.querySelectorAll('.tile'));
   const tiles=all.filter(t=>!idxs||idxs.indexOf(+t.dataset.i)>=0); if(!tiles.length) return;
-  const showPool=Core.eligible(S).concat(round.slots.filter(s=>s.num!=null).map(s=>s.num)); const rp=showPool.length?showPool:['?'];
   const finalOf=t=>{ const sl=round.slots[+t.dataset.i]; return sl&&sl.num!=null?sl.num:'—'; };
-  tiles.forEach(t=>t.classList.add('spin'));
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tiles.forEach(t=>{ t.classList.add('hole'); t.style.setProperty('--hole',Math.round(Math.min(t.offsetWidth,t.offsetHeight)*0.66)+'px'); });
+  const layer=document.createElement('div'); layer.className='balls'; stage.appendChild(layer);
   const st={round:round,tiles:tiles,revealed:new Set(),timers:[]};
-  st.iv=setInterval(()=>{ tiles.forEach(t=>{ if(!st.revealed.has(t)) t.querySelector('.num').textContent=rp[Core.randInt(rp.length)]; }); },55);
-  const stagger=Math.min(160,1600/tiles.length);
-  function reveal(t){ if(anim!==st||st.revealed.has(t)) return; st.revealed.add(t); t.classList.remove('spin'); t.classList.add('pop'); t.querySelector('.num').textContent=finalOf(t); if(st.revealed.size>=tiles.length) finish(); }
-  function finish(){ clearInterval(st.iv); st.timers.forEach(clearTimeout); anim=null; renderDraw(); if(onDone) onDone(); else afterRound(round); }
-  st.skip=()=>{ tiles.forEach(t=>{ if(!st.revealed.has(t)){ st.revealed.add(t); t.classList.remove('spin'); t.querySelector('.num').textContent=finalOf(t); } }); finish(); };
-  tiles.forEach((t,i)=>st.timers.push(setTimeout(()=>reveal(t),(baseDelay||1000)+i*stagger)));
+  const stagger=Math.min(160,1600/tiles.length),lead=Math.max(0,(baseDelay||1000)-FALL_MS),c0=Core.randInt(BALL_COLORS.length);
+  function reveal(t){ if(anim!==st||st.revealed.has(t)) return; st.revealed.add(t); t.classList.remove('hole'); t.classList.add('pop'); t.querySelector('.num').textContent=finalOf(t); if(st.revealed.size>=tiles.length) finish(); }
+  function finish(){ st.timers.forEach(clearTimeout); layer.remove(); anim=null; renderDraw(); if(onDone) onDone(); else afterRound(round); }
+  st.skip=()=>{ tiles.forEach(t=>{ if(!st.revealed.has(t)){ st.revealed.add(t); t.classList.remove('hole'); t.querySelector('.num').textContent=finalOf(t); } }); finish(); };
+  tiles.forEach((t,i)=>{ const d=lead+i*stagger; if(!calm) dropBall(layer,t,d,BALL_COLORS[(c0+i)%BALL_COLORS.length]); st.timers.push(setTimeout(()=>reveal(t),d+FALL_MS)); });
   anim=st; renderControls();
 }
 function skipAnim(){ if(anim) anim.skip(); }
