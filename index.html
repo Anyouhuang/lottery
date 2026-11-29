@@ -58,12 +58,8 @@ h1{margin:0 0 6px;font-size:26px}
 .tile .badge{position:absolute;top:.8vmin;right:1vmin;background:var(--good);color:#06302a;font-weight:800;font-size:2.2vmin;padding:.2vmin 1vmin;border-radius:1vmin}
 .tile.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-/* 抽獎動畫：彩球從上方掉進每格的洞裡，進洞後才亮出號碼 */
-.tile.hole .num,.tile.hole .badge{visibility:hidden}
-.tile.hole::before{content:"";position:absolute;left:50%;top:50%;width:var(--hole,60%);height:var(--hole,60%);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 36%,#02040b 52%,#0b1228 80%,#27335c 100%);box-shadow:inset 0 .8vmin 1.8vmin #000,0 0 0 .35vmin #3a4877}
-.balls{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.ball{position:absolute;will-change:transform}
-.ball i{display:block;width:100%;height:100%;border-radius:50%;will-change:transform,opacity;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0,rgba(255,255,255,.2) 16%,transparent 38%),radial-gradient(circle at 50% 50%,transparent 52%,rgba(0,0,0,.38) 100%),var(--c,#ffd166);box-shadow:0 .7vmin 1.6vmin rgba(0,0,0,.5)}
+/* 抽獎動畫：蓋住舞台的抽獎機畫布，動畫結束後移除、露出號碼格 */
+.machine{position:absolute;inset:0;width:100%;height:100%;background:var(--bg);cursor:pointer}
 /* 號碼池／開場畫面 */
 .pv{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:1.6vh;overflow:hidden}
 .pv .ttl{font-size:6.5vmin;font-weight:900;color:#fff;text-align:center;line-height:1.2}
@@ -237,7 +233,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <h3>每一輪（主持人說要抽幾個）</h3>
  <ol start="3">
   <li>左下角黃框「<b>本輪抽 ＿ 個</b>」填數字，黃色按鈕會跟著顯示「抽獎 N 個」，先確認這個數字再按。</li>
-  <li>按 <span class="k">Enter</span> 或點黃色按鈕 → 彩球一顆顆掉進洞裡，進洞後亮出號碼。趕時間按 <span class="k">Space</span> 直接跳過動畫。</li>
+  <li>按 <span class="k">Enter</span> 或點黃色按鈕 → 彩球在抽獎機裡滾動，中獎的球一顆顆掉出來亮出號碼，最後列成大字。趕時間按 <span class="k">Space</span> 直接跳過動畫。</li>
   <li>布幕最上面是<b>目前獎項</b>，第二排「<b>本組還剩 / 全場還剩</b>」每輪自動更新，主持人看這兩個數字講話。</li>
  </ol>
  <h3>有人不在場</h3>
@@ -552,39 +548,103 @@ function primaryAction(){
   renderHeader(); renderStage(); startAnim(round);
 }
 const BALL_COLORS=['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6'];
-const FALL_MS=850;    // 一顆球從出現到進洞的時間
-// 一顆彩球：從舞台上緣掉下來，在洞口彈一下，縮小沉進洞裡
-function dropBall(layer,t,delay,color){
-  const stage=$('stage'),d=Math.round(Math.min(t.offsetWidth,t.offsetHeight)*0.6);
-  const cx=t.offsetLeft+t.offsetWidth/2,cy=t.offsetTop+t.offsetHeight/2;
-  const x0=Math.max(d/2,Math.min(stage.clientWidth-d/2,cx+(Math.random()-.5)*stage.clientWidth*.3));
-  const b=document.createElement('div'),i=document.createElement('i');
-  b.className='ball'; b.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(cx-d/2)+'px;top:'+(cy-d/2)+'px';
-  i.style.setProperty('--c',color); b.appendChild(i); layer.appendChild(b);
-  if(!b.animate){ b.remove(); return; }
-  const o={duration:FALL_MS,delay:delay,fill:'both'},top=-(cy+d),hop=-t.offsetHeight*.16;
-  b.animate([{transform:'translateX('+(x0-cx)+'px)'},{transform:'translateX(0)',offset:.62},{transform:'translateX(0)'}],o);
-  i.animate([
-    {transform:'translateY('+top+'px) scale(1)',opacity:1,easing:'cubic-bezier(.45,0,.9,.55)'},
-    {transform:'translateY(0) scale(1)',opacity:1,offset:.62,easing:'cubic-bezier(.2,.6,.4,1)'},
-    {transform:'translateY('+hop+'px) scale(1)',opacity:1,offset:.78,easing:'cubic-bezier(.6,0,.9,.5)'},
-    {transform:'translateY(0) scale(.96)',opacity:1,offset:.9,easing:'ease-in'},
-    {transform:'translateY(0) scale(.35)',opacity:0}
-  ],o);
+// 抽獎機動畫：一堆彩球在圓筒裡滾來滾去，中獎的球一顆顆從底部掉出來排成一列，落定才亮出號碼。
+// 只負責畫面；中獎號碼早就抽好了（nums），動畫何時結束由 startAnim 的計時器決定。
+function runMachine(stage,nums,lead,stagger){
+  const cv=document.createElement('canvas'); cv.className='machine'; stage.appendChild(cv);
+  const W=stage.clientWidth,H=stage.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1),n=nums.length;
+  cv.width=Math.max(1,Math.round(W*dpr)); cv.height=Math.max(1,Math.round(H*dpr));
+  const g=cv.getContext('2d'); g.scale(dpr,dpr);
+  // 圓筒
+  const R=Math.max(30,Math.min(W*0.3,H*0.3)),cx=W/2,cy=R+H*0.03,gateY=cy+R;
+  const M=Math.max(n,Math.min(48,Core.eligible(S).length+n)),r=R*Math.min(0.17,Math.sqrt(0.42/M));
+  // 下方的出球區：挑能讓球最大的列數
+  const trayTop=gateY+H*0.07,trayH=Math.max(20,H-trayTop-H*0.03);
+  let best={rt:0,cols:n};
+  for(let rows=1;rows<=4;rows++){ const cols=Math.ceil(n/rows),rt=Math.min(W*0.94/cols,trayH/rows)/2.25; if(rt>best.rt) best={rt:rt,cols:cols}; }
+  const rt=Math.min(best.rt,R*0.55),cols=best.cols,rowsUsed=Math.ceil(n/cols),cell=rt*2.25;
+  const slot=k=>{ const row=Math.floor(k/cols),inRow=row===rowsUsed-1?n-row*cols:cols,col=k-row*cols; return {x:W/2+(col-(inRow-1)/2)*cell,y:trayTop+trayH/2+(row-(rowsUsed-1)/2)*cell}; };
+  const balls=[],out=[];
+  for(let i=0;i<M;i++){ const a=Math.random()*6.2832,d=Math.sqrt(Math.random())*(R-r); balls.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:(Math.random()-.5)*R*4,vy:(Math.random()-.5)*R*4,c:BALL_COLORS[i%BALL_COLORS.length]}); }
+  function step(dt){
+    const G=R*7;
+    for(const b of balls){
+      const dx=b.x-cx,dy=b.y-cy;
+      b.vy+=G*dt; b.vx-=dy*1.5*dt; b.vy+=dx*1.5*dt;                               // 重力＋一點點繞圈的氣流
+      b.vx+=(Math.random()-.5)*R*60*dt; b.vy+=(Math.random()-.5)*R*60*dt;          // 亂流，球才不會沿著筒壁排成一圈
+      const ax=Math.abs(dx)/(R*.42); if(ax<1&&dy>-R*.25) b.vy-=G*3.2*(1-ax*.6)*dt; // 中間一道往上吹的風，球從兩側落回來
+      b.vx*=0.997; b.vy*=0.997;
+      const sp=Math.hypot(b.vx,b.vy),mx=R*6; if(sp>mx){ b.vx*=mx/sp; b.vy*=mx/sp; }
+      b.x+=b.vx*dt; b.y+=b.vy*dt;
+    }
+    for(let i=0;i<balls.length;i++){
+      const a=balls[i];
+      for(let j=i+1;j<balls.length;j++){
+        const b=balls[j]; let dx=b.x-a.x,dy=b.y-a.y; const d=Math.hypot(dx,dy);
+        if(d<2*r&&d>0){ dx/=d; dy/=d; const o=(2*r-d)/2; a.x-=dx*o; a.y-=dy*o; b.x+=dx*o; b.y+=dy*o;
+          const rv=(b.vx-a.vx)*dx+(b.vy-a.vy)*dy; if(rv<0){ const imp=rv*0.95; a.vx+=dx*imp; a.vy+=dy*imp; b.vx-=dx*imp; b.vy-=dy*imp; } }
+      }
+      const dx=a.x-cx,dy=a.y-cy,d=Math.hypot(dx,dy),lim=R-r;
+      if(d>lim){ const nx=dx/d,ny=dy/d; a.x=cx+nx*lim; a.y=cy+ny*lim; const vn=a.vx*nx+a.vy*ny; if(vn>0){ a.vx-=1.85*vn*nx; a.vy-=1.85*vn*ny; } }
+    }
+  }
+  function ball(x,y,q,c,label){
+    g.beginPath(); g.arc(x,y,q,0,6.2832); g.fillStyle=c; g.fill();
+    const sh=g.createRadialGradient(x-q*.35,y-q*.4,q*.05,x,y,q);
+    sh.addColorStop(0,'rgba(255,255,255,.75)'); sh.addColorStop(.3,'rgba(255,255,255,.12)'); sh.addColorStop(.75,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.35)');
+    g.fillStyle=sh; g.fill();
+    if(label==null) return;
+    g.beginPath(); g.arc(x,y,q*.68,0,6.2832); g.fillStyle='#fff'; g.fill();
+    const s=String(label),f=q*(s.length<=2?0.88:s.length===3?0.64:Math.max(.2,1.95/s.length));
+    g.font='900 '+f+'px "Noto Sans TC","Microsoft JhengHei","PingFang TC",Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#111827'; g.fillText(s,x,y+f*.05);
+  }
+  const OUT1=.22,OUT2=.6;   // 被吸到出口、掉到出球區各花幾秒
+  function draw(e){
+    g.clearRect(0,0,W,H);
+    const lw=Math.max(2,R*0.035);
+    // 出球區與出口滑道
+    g.strokeStyle='#2f3b66'; g.lineWidth=lw*.7; g.beginPath(); g.moveTo(cx-r*1.35,gateY); g.lineTo(cx-r*1.35,trayTop-cell*.1); g.moveTo(cx+r*1.35,gateY); g.lineTo(cx+r*1.35,trayTop-cell*.1); g.stroke();
+    const tw=Math.min(W*0.96,cols*cell+cell*.5),th=rowsUsed*cell+cell*.2,tx=W/2-tw/2,ty=trayTop+trayH/2-th/2;
+    g.fillStyle='rgba(23,32,64,.75)'; g.beginPath(); if(g.roundRect) g.roundRect(tx,ty,tw,th,Math.min(th/2,cell*.6)); else g.rect(tx,ty,tw,th); g.fill(); g.stroke();
+    // 圓筒與裡面的球
+    const bg=g.createRadialGradient(cx,cy-R*.3,R*.1,cx,cy,R); bg.addColorStop(0,'#1c2750'); bg.addColorStop(1,'#0d1328');
+    g.beginPath(); g.arc(cx,cy,R,0,6.2832); g.fillStyle=bg; g.fill();
+    for(const b of balls) ball(b.x,b.y,r,b.c);
+    g.beginPath(); g.arc(cx,cy,R,0,6.2832); g.strokeStyle='#5b6aa3'; g.lineWidth=lw; g.stroke();
+    g.beginPath(); g.arc(cx,cy,R*.9,3.5,4.5); g.strokeStyle='rgba(255,255,255,.28)'; g.lineWidth=lw*.8; g.lineCap='round'; g.stroke(); g.lineCap='butt';
+    // 已掉出的球
+    for(const o of out){
+      const u=e-o.t,s=slot(o.k);
+      if(u<OUT1){ const p=u/OUT1,q=p*p; ball(o.x0+(cx-o.x0)*q,o.y0+(gateY-r-o.y0)*q,r,o.c); continue; }
+      const p=Math.min(1,(u-OUT1)/OUT2),fall=p<.7?(p/.7)*(p/.7):1-.1*Math.sin((p-.7)/.3*Math.PI),px=1-Math.pow(1-p,3);
+      const pop=p<1?1:1+.14*Math.max(0,1-(u-OUT1-OUT2)/.25),q=(r+(rt-r)*Math.min(1,p/.7))*pop;
+      ball(cx+(s.x-cx)*px,gateY-r+(s.y-gateY+r)*fall,q,o.c,p>=.7?nums[o.k]:null);
+    }
+  }
+  const t0=performance.now(); let last=t0,raf=0,picked=0;
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    const dt=Math.min(.05,Math.max(0,(now-last)/1000)),e=(now-t0)/1000; last=now;
+    while(picked<n&&balls.length&&e>=lead+picked*stagger){              // 時間到：把最靠近出口的那顆放出來
+      let bi=0; for(let i=1;i<balls.length;i++) if(balls[i].y>balls[bi].y) bi=i;
+      const b=balls.splice(bi,1)[0]; out.push({x0:b.x,y0:b.y,c:b.c,k:picked,t:lead+picked*stagger}); picked++;
+    }
+    for(let s=dt;s>0;s-=1/120) step(Math.min(s,1/120));
+    draw(e);
+  }
+  raf=requestAnimationFrame(frame); draw(0);
+  cv.onclick=skipAnim;
+  return {total:lead+(n-1)*stagger+OUT1+OUT2+.9,stop(){ cancelAnimationFrame(raf); cv.remove(); }};
 }
 function startAnim(round,idxs,baseDelay,onDone){
-  const stage=$('stage'),all=Array.from(stage.querySelectorAll('.tile'));
-  const tiles=all.filter(t=>!idxs||idxs.indexOf(+t.dataset.i)>=0); if(!tiles.length) return;
-  const finalOf=t=>{ const sl=round.slots[+t.dataset.i]; return sl&&sl.num!=null?sl.num:'—'; };
+  const tiles=Array.from($('stage').querySelectorAll('.tile')).filter(t=>!idxs||idxs.indexOf(+t.dataset.i)>=0); if(!tiles.length) return;
+  const idx=tiles.map(t=>+t.dataset.i).filter(i=>round.slots[i]&&round.slots[i].num!=null),nums=idx.map(i=>round.slots[i].num),n=nums.length;
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  tiles.forEach(t=>{ t.classList.add('hole'); t.style.setProperty('--hole',Math.round(Math.min(t.offsetWidth,t.offsetHeight)*0.66)+'px'); });
-  const layer=document.createElement('div'); layer.className='balls'; stage.appendChild(layer);
-  const st={round:round,tiles:tiles,revealed:new Set(),timers:[]};
-  const stagger=Math.min(160,1600/tiles.length),lead=Math.max(0,(baseDelay||1000)-FALL_MS),c0=Core.randInt(BALL_COLORS.length);
-  function reveal(t){ if(anim!==st||st.revealed.has(t)) return; st.revealed.add(t); t.classList.remove('hole'); t.classList.add('pop'); t.querySelector('.num').textContent=finalOf(t); if(st.revealed.size>=tiles.length) finish(); }
-  function finish(){ st.timers.forEach(clearTimeout); layer.remove(); anim=null; renderDraw(); if(onDone) onDone(); else afterRound(round); }
-  st.skip=()=>{ tiles.forEach(t=>{ if(!st.revealed.has(t)){ st.revealed.add(t); t.classList.remove('hole'); t.querySelector('.num').textContent=finalOf(t); } }); finish(); };
-  tiles.forEach((t,i)=>{ const d=lead+i*stagger; if(!calm) dropBall(layer,t,d,BALL_COLORS[(c0+i)%BALL_COLORS.length]); st.timers.push(setTimeout(()=>reveal(t),d+FALL_MS)); });
+  const st={round:round,timers:[]};
+  const m=(calm||!n)?null:runMachine($('stage'),nums,((baseDelay||1000)+600)/1000,Math.max(.14,Math.min(.6,4.2/n)));
+  function finish(){ st.timers.forEach(clearTimeout); if(m) m.stop(); anim=null; renderDraw(); $('stage').querySelectorAll('.tile').forEach(t=>{ if(idx.indexOf(+t.dataset.i)>=0) t.classList.add('pop'); }); if(onDone) onDone(); else afterRound(round); }
+  st.skip=finish;
+  st.timers.push(setTimeout(()=>{ if(anim===st) finish(); },m?m.total*1000:300));
   anim=st; renderControls();
 }
 function skipAnim(){ if(anim) anim.skip(); }
