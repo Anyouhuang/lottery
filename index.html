@@ -727,9 +727,9 @@ function runMachine(stage,nums,lead,stagger){
 function startAnim(round,idxs,baseDelay,onDone){
   const tiles=Array.from($('stage').querySelectorAll('.tile')).filter(t=>!idxs||idxs.indexOf(+t.dataset.i)>=0); if(!tiles.length) return;
   const idx=tiles.map(t=>+t.dataset.i).filter(i=>round.slots[i]&&round.slots[i].num!=null),nums=idx.map(i=>round.slots[i].num),n=nums.length;
-  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const st={round:round,timers:[]};
-  const m=(calm||!n)?null:runMachine($('stage'),nums,idxs?2.5:4,Math.max(.14,Math.min(.7,4.9/n)));
+  // 抽獎機是這個頁面的主要內容，裝置設定「減少動態效果」時也照播（可以用「跳過動畫」略過）
+  const m=!n?null:runMachine($('stage'),nums,idxs?2.5:4,Math.max(.14,Math.min(.7,4.9/n)));
   function finish(){ st.timers.forEach(clearTimeout); if(m) m.stop(); anim=null; renderDraw(); syncQueue(); $('stage').querySelectorAll('.tile').forEach(t=>{ if(idx.indexOf(+t.dataset.i)>=0) t.classList.add('pop'); }); if(onDone) onDone(); else afterRound(round); }
   st.skip=finish;
   st.timers.push(setTimeout(()=>{ if(anim===st) finish(); },m?m.total*1000:300));
