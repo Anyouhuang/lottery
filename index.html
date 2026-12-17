@@ -134,9 +134,14 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #saveWarn{position:fixed;left:12px;bottom:70px;background:#3a1620;border:1px solid var(--bad);padding:8px 12px;border-radius:10px;font-size:14px;z-index:15}
 /* 同步到另一台裝置：設定視窗 */
 #syncModal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:40}
-#syncCode{font:900 clamp(34px,8vmin,64px) ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--accent);text-align:center;margin:12px 0 6px;user-select:all;-webkit-user-select:all}
-#syncUrl{font-size:14px;color:var(--info);text-align:center;word-break:break-all;margin-top:4px;user-select:all;-webkit-user-select:all}
-#syncStat{margin-top:12px;text-align:center}
+#syncUrl{font-size:14px;color:var(--info);word-break:break-all;margin-top:2px;user-select:all;-webkit-user-select:all}
+#syncStat,#ctlStat{margin-top:6px}
+#syncCode,#ctlCode{font:900 clamp(26px,5vmin,44px) ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);margin:4px 0;user-select:all;-webkit-user-select:all}
+#syncModal .mbox{max-height:96vh;overflow:auto}
+#syncModal .lk{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#syncModal .lk h3{margin:0 0 4px;font-size:17px;color:#fff}
+#syncModal .info b{color:#fff}
+#ctlAllow{margin-top:8px}
 /* 觀看模式：另一台裝置上給大家看的得獎名單 */
 #vHdr{display:flex;flex-direction:column;align-items:center;padding:1.4vh 2vw 1vh;border-bottom:1px solid var(--line);background:linear-gradient(#111937,#0a0f1f)}
 #vTitle{font-size:6vmin;font-weight:900;line-height:1.15;color:#fff;text-align:center}
@@ -156,9 +161,30 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 .vg .vl i{font-style:normal;font-weight:600;color:var(--muted);white-space:nowrap}
 .vg .vn{font-size:4.2vmin;font-weight:800;line-height:1.4;color:var(--accent);margin-top:.4vmin;font-variant-numeric:tabular-nums;word-spacing:.5em}
 .vg .vn.none{font-size:2.6vmin;font-weight:500;color:var(--muted);word-spacing:normal}
-#vBar{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--line);background:#0d1328;font-size:14px;color:var(--muted)}
-#vBar .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
-#vBar.ok .dot{background:var(--good)}
+#panel:not(.open){box-shadow:none}   /* 收起來時陰影不要露在畫面右緣 */
+/* 操控模式：單手拿手機也好按 */
+#rHdr{text-align:center;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#111937,#0a0f1f)}
+#rTitle{font-size:20px;font-weight:800;color:#fff}
+#rSub{font-size:16px;color:var(--muted)}
+#rSub b{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+#rBody{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;touch-action:manipulation}
+#rWait{margin:auto;text-align:center;color:var(--muted);line-height:1.9}
+#rMain{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.rl{font-size:14px;color:var(--muted);margin-top:4px}
+#rGroup{font-size:18px;font-weight:700;min-height:50px;width:100%}
+#rCnt{display:grid;grid-template-columns:72px 1fr 72px;gap:10px}
+#rCnt button{font-size:28px;font-weight:800;min-height:60px;padding:0}
+#rN{width:100%;min-width:0;text-align:center;font-size:30px;font-weight:900;color:var(--accent)}
+#rGo{font-size:24px;min-height:84px;margin-top:10px;white-space:normal}
+#rSkip{min-height:48px}
+#rMsg{min-height:1.5em;line-height:1.5;color:var(--muted)}
+#rMsg.bad{color:var(--bad);font-weight:700}
+#rLast{border-top:1px solid var(--line);padding-top:8px}
+#rNums{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#rNums button{font-size:22px;font-weight:800;min-width:64px;min-height:50px;color:var(--accent);font-variant-numeric:tabular-nums}
+#vBar,#rBar{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--line);background:#0d1328;font-size:14px;color:var(--muted)}
+#vBar .dot,#rBar .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
+#vBar.ok .dot,#rBar.ok .dot{background:var(--good)}
 </style>
 </head>
 <body>
@@ -201,6 +227,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
      <button id="cancelBtn" class="hidden">取消，回到抽獎畫面</button>
      <span class="spacer"></span>
      <button id="viewBtn" class="sm">觀看模式</button>
+     <button id="remoteBtn" class="sm">操控模式</button>
      <button id="impBtn2" class="sm">匯入備份</button>
      <button id="resetAll" class="sm danger">全部清除重來</button>
    </div>
@@ -230,7 +257,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <button id="poolBtn">號碼池</button>
   <button id="sideBtn">側欄</button>
   <button id="listBtn">清單／匯出</button>
-  <button id="syncBtn">同步到電腦</button>
+  <button id="syncBtn">連接裝置</button>
   <button id="setupBtn">設定</button>
   <button id="fsBtn" class="sm">全螢幕</button>
   <button id="helpBtn" class="sm">教學</button>
@@ -246,6 +273,29 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <div id="vGroups" class="hidden"></div>
  </div>
  <div id="vBar"><span class="dot"></span><span id="vStatus">連線中…</span><span class="spacer"></span><button id="vFs" class="sm">全螢幕</button><button id="vExit" class="sm">離開觀看模式</button></div>
+</div>
+
+<!-- ================= 操控模式（用另一台裝置抽獎） ================= -->
+<div id="remote" class="screen">
+ <div id="rHdr"><div id="rTitle">摸彩抽獎</div><div id="rSub">操控模式</div></div>
+ <div id="rBody">
+  <div id="rWait"></div>
+  <div id="rMain" class="hidden">
+   <label class="rl" for="rGroup">獎項</label>
+   <select id="rGroup"></select>
+   <label class="rl" for="rN">這一輪抽幾個</label>
+   <div id="rCnt"><button id="rMinus" aria-label="少抽一個">−</button><input id="rN" type="number" inputmode="numeric" min="1" max="25"><button id="rPlus" aria-label="多抽一個">＋</button></div>
+   <button id="rGo" class="primary"></button>
+   <button id="rSkip" disabled>跳過動畫</button>
+   <div id="rMsg" aria-live="polite"></div>
+   <div id="rLast" class="hidden">
+    <div class="rl" id="rLastLabel"></div>
+    <div id="rNums"></div>
+    <div class="row"><span class="info">有人不在場：點他的號碼</span><span class="spacer"></span><button id="rUndo" class="sm">撤銷這一輪</button></div>
+   </div>
+  </div>
+ </div>
+ <div id="rBar"><span class="dot"></span><span id="rStatus">連線中…</span><span class="spacer"></span><button id="rExit" class="sm">離開操控模式</button></div>
 </div>
 
 <!-- ================= 清單面板 ================= -->
@@ -312,17 +362,31 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <li><b>設定和結果只存在這一台裝置上</b>，不會自動跑到別台。在電腦設定好要搬到平板：電腦按「匯出備份」，把檔案傳到平板，平板按「匯入備份」。</li>
   <li>iPad 的瀏覽器和主畫面圖示是兩份各自獨立的資料。決定用哪一種開，就在那一種裡面設定和抽獎。</li>
  </ul>
- <h3>平板抽獎、另一台電腦顯示名單（同步）</h3>
+ <h3>另一台電腦顯示名單（觀看模式）</h3>
  <ol>
-  <li><b>抽獎那一台</b>：在抽獎畫面按「<b>同步到電腦</b>」→「開啟同步」，會出現一組 6 碼的<b>配對碼</b>。</li>
+  <li><b>抽獎那一台</b>：在抽獎畫面按「<b>連接裝置</b>」→「開啟連接」，會出現一組 6 碼的<b>配對碼</b>。</li>
   <li><b>顯示那一台</b>：打開同一個網址，在設定頁按「<b>觀看模式</b>」，輸入配對碼，再按右下角「全螢幕」投到布幕上。</li>
   <li>之後每抽完一輪，名單就會出現在顯示那一台：上面是最新一輪的大字號碼，下面是各獎項的得獎號碼和進度。</li>
  </ol>
  <ul>
   <li>名單是在<b>動畫播完</b>的時候才送出，顯示那一台不會比抽獎那一台早看到結果。棄權補抽、撤銷上一輪、加獎也會跟著更新。</li>
-  <li><b>兩台都要能上網。</b>網路斷了抽獎照常進行，按鈕會變成「同步 ⚠」並自動重試；恢復後顯示那一台會自動補上最新名單。</li>
-  <li>名單經由公開的轉送服務 ntfy.sh 傳遞，只包含布幕標題、獎項名稱和得獎號碼。知道配對碼的人都看得到名單，所以<b>配對碼不要公開</b>；需要時在同步視窗按「換一組配對碼」。</li>
-  <li>顯示那一台要回到一般畫面：按右下角「離開觀看模式」。</li>
+ </ul>
+ <h3>用另一台操控抽獎（操控模式）</h3>
+ <ol>
+  <li><b>抽獎那一台</b>：在「<b>連接裝置</b>」裡開啟連接後，按「<b>允許另一台操控</b>」，會出現一組 12 碼的<b>操控碼</b>。關掉視窗，停在抽獎畫面。</li>
+  <li><b>操控那一台</b>（手機或平板）：打開同一個網址，在設定頁按「<b>操控模式</b>」，輸入操控碼。也可以在抽獎那一台按「分享操控連結」傳過去，點開就能用。</li>
+  <li>在操控那一台選獎項、調整數量，按黃色按鈕，抽獎那一台就會開始抽。動畫播完後號碼會列出來；有人不在場就點他的號碼，按錯可以撤銷這一輪。</li>
+ </ol>
+ <ul>
+  <li><b>真正抽籤、保存結果的只有抽獎那一台</b>，它要一直開著、停在抽獎畫面。兩台都可以操作，可以同時有好幾台操控；加獎和改設定要在抽獎那一台做。</li>
+  <li><b>有操控碼的人就能抽獎</b>，不要讓觀眾看到。抽獎那一台如果正在投影，請在開始投影前先連好。想收回就按「停止操控」。</li>
+ </ul>
+ <h3>連接其他裝置的注意事項</h3>
+ <ul>
+  <li><b>每一台都要能上網，抽獎那一台要一直開著這個頁面。</b>連線斷了，抽獎那一台照常可以抽；恢復後其他裝置會自動連回來、補上最新名單。</li>
+  <li>最好讓所有裝置連<b>同一個 Wi-Fi 或同一支手機的熱點</b>。有些會場的 Wi-Fi 會擋住裝置之間的連線，<b>活動前請在現場實際連一次</b>；連不上時改用手機熱點。</li>
+  <li>裝置之間是直接、加密的連線，公用服務 PeerJS 只負責讓兩台找到對方，不會保存名單。知道配對碼的人都看得到名單；需要時按「換一組配對碼」，配對碼和操控碼會一起換掉。</li>
+  <li>要回到一般畫面：按右下角「離開觀看模式」或「離開操控模式」。</li>
  </ul>
  <div class="info" style="margin-top:16px">快速鍵（有鍵盤時）：<span class="k">Enter</span> 抽獎／下一組　<span class="k">Space</span> 跳過動畫　<span class="k">Esc</span> 關閉視窗</div>
 </div></div>
@@ -339,15 +403,28 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 
 <!-- ================= 同步設定 ================= -->
 <div id="syncModal" class="hidden"><div class="mbox">
- <div class="mt">同步到另一台裝置</div>
- <div class="mb">開啟後，每抽完一輪（動畫播完時），得獎名單會即時顯示在另一台裝置上。兩台都要能上網。</div>
+ <div class="mt">連接其他裝置</div>
+ <div class="mb">可以讓另一台顯示得獎名單，或讓另一台操控抽獎。每一台都要能上網。</div>
  <div id="syncOn" class="hidden">
-  <div id="syncCode"></div>
-  <div class="info" style="text-align:center">在另一台裝置打開同一個網址，在設定頁按「觀看模式」，輸入上面的配對碼。也可以直接開這個網址：</div>
-  <div id="syncUrl"></div>
-  <div id="syncStat" class="info"></div>
+  <div class="lk">
+   <h3>顯示名單（給大家看）</h3>
+   <div id="syncCode"></div>
+   <div class="info">另一台打開同一個網址，在設定頁按「觀看模式」，輸入這組配對碼。或直接開：</div>
+   <div id="syncUrl"></div>
+   <div id="syncStat" class="info"></div>
+  </div>
+  <div class="lk">
+   <h3>操控抽獎（給工作人員）</h3>
+   <div id="ctlOff"><div class="info">用手機或另一台平板按抽獎、換獎項、棄權補抽。</div><button id="ctlAllow">允許另一台操控</button></div>
+   <div id="ctlOn" class="hidden">
+    <div id="ctlCode"></div>
+    <div class="info">操控的那台打開同一個網址，在設定頁按「操控模式」，輸入這組操控碼。<b>有這組碼就能抽獎，不要讓觀眾看到。</b></div>
+    <div id="ctlStat" class="info"></div>
+    <div class="row"><button id="ctlShare" class="sm">分享操控連結</button><button id="ctlDeny" class="sm">停止操控</button></div>
+   </div>
+  </div>
  </div>
- <div class="mbtns"><button id="syncNew" class="hidden">換一組配對碼</button><span class="spacer"></span><button id="syncToggle" class="primary">開啟同步</button><button id="syncClose">關閉</button></div>
+ <div class="mbtns"><button id="syncNew" class="hidden">換一組配對碼</button><span class="spacer"></span><button id="syncToggle" class="primary">開啟連接</button><button id="syncClose">關閉</button></div>
 </div></div>
 
 <!-- ================= 對話框 ================= -->
@@ -453,10 +530,10 @@ let anim=null;        // 動畫狀態
 let poolView=false;   // 是否正在顯示號碼池
 let modalRes=null;    // 對話框的回呼
 let toastT=null;
-let syncT=null,syncBusy=false,syncAgain=false,syncInfo={ok:null,time:0};   // 同步到另一台裝置的送出狀態
+let syncT=null;       // 送名單給其他裝置的計時器
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.version===1&&Array.isArray(o.rounds)&&Array.isArray(o.groups)) S=Object.assign(Core.newState(),o); } }catch(e){} }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); $('saveWarn').classList.add('hidden'); }catch(e){ $('saveWarn').classList.remove('hidden'); } syncQueue(); }
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.version===1&&Array.isArray(o.rounds)&&Array.isArray(o.groups)) S=Object.assign(Core.newState(),o); } }catch(e){} if(!S.rev) S.rev=shortId(); }
+function save(){ S.rev=shortId(); try{ localStorage.setItem(KEY,JSON.stringify(S)); $('saveWarn').classList.add('hidden'); }catch(e){ $('saveWarn').classList.remove('hidden'); } syncQueue(); hostRefresh(); }
 function toast(msg,kind,ms){ const t=$('toast'); t.textContent=msg; t.className='show'+(kind?' '+kind:''); clearTimeout(toastT); toastT=setTimeout(()=>{ t.className=''; },ms||2600); }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; renderDraw(); } else renderSetup(); }
 function download(name,content,type){ const blob=new Blob([content],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
@@ -467,7 +544,7 @@ function ask(o){
   return new Promise(res=>{
     if(modalRes) modalRes(false);
     $('mTitle').textContent=o.title||''; $('mBody').textContent=o.body||'';
-    const inp=$('mInput'); inp.classList.toggle('hidden',!o.input); inp.value=''; inp.placeholder=o.input||'';
+    const inp=$('mInput'); inp.classList.toggle('hidden',!o.input); inp.value=o.value||''; inp.placeholder=o.input||'';
     const ok=$('mOk'); ok.textContent=o.ok||'確定'; ok.className=o.danger?'danger fill':'primary';
     $('mCancel').textContent=o.cancel||'取消';
     $('modal').classList.remove('hidden'); modalRes=res;
@@ -625,12 +702,13 @@ function primaryAction(){
   if(anim||modalRes||addOpen()) return;
   const btn=$('drawBtn'),mode=btn.dataset.mode;
   if(mode==='done') return;
-  if(mode==='next'){ if(btn.dataset.next){ S.currentGroupId=btn.dataset.next; const g=curGroup(),rem=Core.groupRemaining(S,g); if(parseInt($('countIn').value,10)>rem) $('countIn').value=rem; save(); renderDraw(); toast('進入「'+Core.label(g)+'」，共 '+g.count+' 份','good'); } return; }
+  if(mode==='next'){ if(btn.dataset.next) enterGroup(btn.dataset.next); return; }
   const n=parseInt($('countIn').value,10);
   const chk=Core.checkDraw(S,S.currentGroupId,n); if(!chk.ok){ toast(chk.msg,'warn',3600); return; }
-  const round=Core.draw(S,S.currentGroupId,n); S.lastN=n; poolView=false; save();
-  renderHeader(); renderStage(); startAnim(round);
+  drawRound(n);
 }
+function enterGroup(id){ S.currentGroupId=id; const g=curGroup(),rem=Core.groupRemaining(S,g); if(parseInt($('countIn').value,10)>rem) $('countIn').value=rem; save(); renderDraw(); toast('進入「'+Core.label(g)+'」，共 '+g.count+' 份','good'); }
+function drawRound(n){ const round=Core.draw(S,S.currentGroupId,n); S.lastN=n; poolView=false; save(); renderHeader(); renderStage(); startAnim(round); }
 const BALL_COLORS=['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6'];
 // 抽獎機動畫：一堆彩球在圓筒裡滾來滾去，每顆球上都有號碼，中獎的球一顆顆從底部掉出來排成一列。
 // 只負責畫面；中獎號碼早就抽好了（nums），動畫何時結束由 startAnim 的計時器決定。
@@ -743,8 +821,10 @@ async function forfeitSlot(roundId,idx,tileEl){
   if(tileEl) tileEl.classList.add('sel');
   const ok=await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，之後不會再被抽到；同輪其他號碼不變，剩餘獎項數不變。',ok:'棄權並補抽'});
   if(tileEl) tileEl.classList.remove('sel');
-  if(!ok) return;
-  const res=Core.forfeit(S,roundId,idx); save();
+  if(ok) applyForfeit(r,idx);
+}
+function applyForfeit(r,idx){
+  const roundId=r.id,num=r.slots[idx].num,res=Core.forfeit(S,roundId,idx); save();
   const result=()=>{ if(panelOpen()) renderPanel(); toast(num+' 號棄權　→　補抽 '+(res.num==null?'（已無人可補）':res.num+' 號'),'good',4500); };
   const lr=lastRound();
   if(lr&&lr.id===roundId&&!poolView&&res.num!=null){ renderHeader(); renderSide(); renderStage(); toast(num+' 號棄權，補抽中…','',1500); startAnim(lr,[idx],1300,result); }
@@ -753,7 +833,9 @@ async function forfeitSlot(roundId,idx,tileEl){
 async function doUndo(){
   if(anim) return; const r=lastRound(); if(!r) return;
   const ok=await ask({title:'撤銷第 '+r.id+' 輪？',body:'只在操作失誤時使用，例如數量打錯。\n這一輪的 '+r.n+' 個號碼（含棄權的）會全部回到號碼池，這一輪的獎項退回。',ok:'撤銷這一輪',danger:true});
-  if(!ok) return;
+  if(ok) applyUndo(r);
+}
+function applyUndo(r){
   Core.undoLast(S); if(Core.groupById(S,r.groupId)) S.currentGroupId=r.groupId; poolView=false; save(); renderDraw(); if(panelOpen()) renderPanel(); toast('已撤銷第 '+r.id+' 輪','warn');
 }
 /* ---------- 加獎 ---------- */
@@ -831,70 +913,215 @@ $('impInput').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f)
   rd.onload=async()=>{ let o; try{ o=JSON.parse(rd.result); if(!o||o.version!==1||!Array.isArray(o.rounds)||!Array.isArray(o.groups)) throw 0; }catch(err){ toast('這不是有效的備份檔','warn'); return; }
     const w=Core.winners(o).length;
     if(!(await ask({title:'匯入備份「'+f.name+'」？',body:'這台電腦目前的設定與結果會被取代。\n備份內有 '+o.rounds.length+' 輪、'+w+' 個得獎號碼。',ok:'匯入'}))) return;
-    S=Object.assign(Core.newState(),o); poolView=false; save(); closePanel(); show(S.ready?'draw':'setup'); toast('已匯入備份','good'); };
+    // 備份檔裡的配對碼是另一台的，不沿用，免得兩台同時聽同一個操控碼
+    const keep=S.sync; S=Object.assign(Core.newState(),o); S.sync=keep; poolView=false; save(); closePanel(); show(S.ready?'draw':'setup'); toast('已匯入備份','good'); };
   rd.readAsText(f); };
 
-/* ---------- 同步到另一台裝置（觀看模式） ----------
-   抽獎的那台（例如 iPad）每次名單有變、而且動畫播完之後，把目前的得獎名單送到 ntfy.sh 的一個頻道；
-   另一台（例如接投影機的電腦）用同一組配對碼訂閱那個頻道，即時顯示名單。
-   只送名單，不送號碼池與設定；送不出去不影響抽獎，恢復後會補送最新的名單。 */
-const SYNC_BASE='https://ntfy.sh/lottery-sync-',CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',CHUNK=1100;
+/* ---------- 連接其他裝置（觀看模式、操控模式） ----------
+   抽獎那一台是唯一會抽籤、保存結果的裝置，其他裝置用 PeerJS（WebRTC）直接連到它：
+   ．觀看：用 6 碼配對碼連過來，只收名單。
+   ．操控：用配對碼＋6 碼密碼（共 12 碼）連過來，除了收名單還可以送指令；密碼由抽獎那一台核對。
+   PeerJS 的公用伺服器只負責讓兩台找到對方，名單與指令走兩台之間的加密連線。
+   只送名單，不送號碼池與設定；連不上不影響抽獎，重新連上時會拿到最新的名單。 */
+const PEER_JS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',PEER_SRI='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';
+const HOST_ID='anyou-lottery-',CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',LAST_CTL='lottery_last_ctl';
 function newCode(){ let c=''; for(let i=0;i<6;i++) c+=CODE_CHARS[Core.randInt(CODE_CHARS.length)]; return c; }
 function cleanCode(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function shortId(){ return Date.now().toString(36)+Core.randInt(46656).toString(36); }
+function pageUrl(hash){ return location.origin+location.pathname+hash; }
+let peerLib=null;
+function loadPeer(){   // 要連接裝置時才載入，平常抽獎不需要網路
+  if(window.Peer) return Promise.resolve();
+  return peerLib||(peerLib=new Promise((ok,no)=>{ const e=document.createElement('script'); e.src=PEER_JS; e.integrity=PEER_SRI; e.crossOrigin='anonymous'; e.onload=()=>ok(); e.onerror=()=>{ e.remove(); peerLib=null; no(new Error('peerjs')); }; document.head.appendChild(e); }));
+}
+let wakeLock=null;
+async function keepAwake(){   // 連線中的抽獎那一台、以及顯示名單的那一台，不要讓螢幕自己關掉
+  if(!host&&!V){ if(wakeLock) wakeLock.release().catch(()=>{}); return; }
+  if(wakeLock||!navigator.wakeLock||document.visibilityState!=='visible') return;
+  try{ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); });
+
+/* ----- 抽獎那一台：等其他裝置連過來 ----- */
+let host=null,listNow=null,ctlSeen=[];
 function syncOn(){ return !!(S.sync&&S.sync.on&&S.sync.code); }
+function ctlKey(){ return syncOn()&&S.sync.ctl&&S.sync.ctl.on?S.sync.ctl.key:''; }
 function syncSnapshot(){
   const ws=Core.winners(S),lr=lastRound(),cur=curGroup();
-  return {v:1,ts:Date.now(),t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
-    g:S.groups.map(g=>({l:Core.label(g),c:g.count,w:Core.sortList(ws.filter(w=>w.groupId===g.id).map(w=>w.num))})),
+  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
+    g:S.groups.map(g=>({i:g.id,l:Core.label(g),c:+g.count||0,w:Core.sortList(ws.filter(w=>w.groupId===g.id).map(w=>w.num))})),
     last:lr?{id:lr.id,l:lr.groupLabel,n:lr.slots.filter(s=>s.status==='win').map(s=>s.num)}:null};
 }
-// 名單有變就排一次送出；動畫還在播就先不送（finish 會再排一次），免得另一台比布幕早看到結果
-function syncQueue(){ if(!syncOn()) return; clearTimeout(syncT); syncT=setTimeout(()=>{ if(!anim) syncSend(); },150); }
-async function syncSend(){
-  if(!syncOn()) return;
-  if(syncBusy){ syncAgain=true; return; }
-  syncBusy=true; syncAgain=false;
-  const body=JSON.stringify(syncSnapshot()),id=Date.now().toString(36)+Core.randInt(1296).toString(36),n=Math.ceil(body.length/CHUNK),url=SYNC_BASE+S.sync.code;
-  let ok=true;
-  try{ for(let i=0;i<n&&ok;i++){ const r=await fetch(url,{method:'POST',body:id+'.'+i+'.'+n+'.'+body.slice(i*CHUNK,(i+1)*CHUNK)}); ok=r.ok; } }catch(e){ ok=false; }
-  syncBusy=false; syncInfo={ok:ok,time:Date.now()}; renderSync();
-  if(syncAgain) syncSend();
-  else if(!ok){ clearTimeout(syncT); syncT=setTimeout(()=>{ if(!anim) syncSend(); },5000); }   // 送失敗：5 秒後重送最新的名單
+function listLatest(){ if(!anim) listNow=syncSnapshot(); return listNow; }   // 動畫還在播就給上一份，免得別台比布幕早看到結果
+function tell(c,o){ o.now=Date.now(); try{ if(c.open) c.send(o); }catch(e){} }
+function tellAll(o){ if(host) host.conns.forEach(x=>tell(x.c,o)); }
+function syncQueue(){ if(!host) return; clearTimeout(syncT); syncT=setTimeout(()=>tellAll(anim?{t:'busy'}:{t:'list',s:listLatest()}),120); }
+function hostRefresh(){   // 依目前的設定開始或停止接受連線
+  const want=(V||R||!syncOn())?'':S.sync.code;
+  if((host?host.code:'')!==want){ if(host) host.stop(); listNow=null; host=want?hostStart(want):null; }
+  if(host) host.conns.slice().forEach(x=>{ if(x.key&&x.key!==ctlKey()) hostDeny(x.c); });   // 停止操控或換了碼：請操控的裝置離開
+  keepAwake();
 }
-window.addEventListener('online',syncQueue);
+function hostStart(code){
+  const h={code:code,up:false,conns:[]},ac=new AbortController(); let peer=null,free=null,dead=false,busy=false,last=0,iv=null;
+  const open=async()=>{
+    busy=true; last=Date.now();
+    try{ await loadPeer(); }catch(e){ busy=false; return; }
+    busy=false; if(dead) return;
+    const p=peer=new window.Peer(HOST_ID+code),state=up=>{ if(!dead&&p===peer){ h.up=up; renderSync(); } };
+    p.on('open',()=>state(true)); p.on('disconnected',()=>state(false)); p.on('close',()=>state(false)); p.on('error',()=>state(p.open));
+    p.on('connection',c=>hostAccept(h,c));
+  };
+  const tick=()=>{
+    h.conns.slice().forEach(x=>{ if(Date.now()-x.seen>90000){ x.c.close(); hostDrop(h,x); } });
+    if(busy) return;
+    if(!peer||peer.destroyed){ if(Date.now()-last>4000) open(); }
+    else if(peer.disconnected){ last=Date.now(); peer.reconnect(); }   // 跟公用伺服器斷線：已經連上的裝置不受影響，只要重新登記
+    else if(!peer.open&&Date.now()-last>15000) peer.destroy();
+  };
+  const go=()=>{
+    // 等另一個分頁關掉才輪到這裡時，它可能已經抽過了，先讀回最新的結果
+    let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+    if(o&&o.rev&&o.rev!==S.rev&&!anim&&$('saveWarn').classList.contains('hidden')){ load(); if($('draw').classList.contains('active')) renderDraw(); if(!syncOn()||S.sync.code!==code){ setTimeout(hostRefresh,0); return; } }
+    open(); iv=setInterval(tick,2000);
+  };
+  h.stop=()=>{ dead=true; clearInterval(iv); if(peer) peer.destroy(); if(free) free(); else ac.abort(); };
+  // 同一台開了兩個分頁時只讓一個分頁接受連線，免得一個指令抽兩次
+  if(navigator.locks) navigator.locks.request('lottery-host',{signal:ac.signal},()=>{ if(dead) return; go(); return new Promise(r=>{ free=r; }); }).catch(()=>{});
+  else go();
+  return h;
+}
+function hostDeny(c){ tell(c,{t:'deny'}); setTimeout(()=>c.close(),800); }
+function hostDrop(h,x){ const i=h.conns.indexOf(x); if(i>=0){ h.conns.splice(i,1); renderSync(); } }
+function hostAccept(h,c){
+  const key=String((c.metadata&&c.metadata.key)||''),x={c:c,key:key,dev:(c.metadata&&c.metadata.dev)||'',seen:Date.now()};
+  c.on('open',()=>{
+    if(h.conns.indexOf(x)>=0) return;
+    h.conns.filter(y=>y.dev&&y.dev===x.dev).forEach(y=>{ hostDrop(h,y); y.c.close(); });   // 同一台重新連上：取代它之前那條連線，不要算成兩台
+    if(h!==host||h.conns.length>=40){ c.close(); return; }
+    if(key&&key!==ctlKey()){ hostDeny(c); return; }
+    h.conns.push(x); tell(c,{t:'hello',busy:!!anim,s:listLatest()}); renderSync();
+  });
+  c.on('data',d=>{ if(!d||h!==host||h.conns.indexOf(x)<0) return; x.seen=Date.now(); if(d.t==='ping'){ const l=listLatest(); tell(c,l&&l.r!==d.r?{t:'hello',busy:!!anim,s:l}:{t:'pong'}); } else if(d.t==='cmd'&&key&&key===ctlKey()) hostCommand(c,d.c); });
+  c.on('close',()=>hostDrop(h,x)); c.on('error',()=>hostDrop(h,x));
+}
+function hostCommand(c,cmd){
+  if(!cmd||!cmd.id||ctlSeen.indexOf(cmd.id)>=0) return;
+  ctlSeen.push(cmd.id); if(ctlSeen.length>50) ctlSeen.shift();
+  if(!(Date.now()-cmd.at<10000)) return;   // 延遲太久才送到的指令不執行（例如這一台剛從背景回來），免得突然自己抽起來
+  const err=ctlRun(cmd); if(err) tell(c,{t:'err',id:cmd.id,msg:err});   // 成功的話，接著送出的「抽獎中」或新名單就是回覆
+}
+function ctlRun(c){   // 執行一個指令；回傳錯誤訊息，成功＝空字串
+  if(!$('draw').classList.contains('active')) return '抽獎那一台不在抽獎畫面，請先在那一台按「開始抽獎」';
+  if(c.a==='skip'){ skipAnim(); return ''; }
+  if(anim) return '抽獎機還在跑，請等這一輪結束';
+  if(modalRes||addOpen()) return '抽獎那一台有視窗開著，請先在那一台關掉';
+  if(c.r!==S.rev) return '名單剛剛有更新，請看過之後再按一次';   // 操控的人看到的不是最新狀態，也擋掉連按兩下
+  const lr=lastRound(),g=Core.groupById(S,c.g);
+  if(c.a==='draw'){
+    if(!g) return '找不到這個獎項';
+    if(!(Number.isInteger(c.n)&&c.n>=1&&c.n<=25)) return '一輪要抽 1～25 個';
+    const chk=Core.checkDraw(S,g.id,c.n); if(!chk.ok) return chk.msg;
+    ctlClear(); S.currentGroupId=g.id; $('countIn').value=c.n; drawRound(c.n); return '';
+  }
+  if(c.a==='group'){ if(!g) return '找不到這個獎項'; if(Core.groupRemaining(S,g)===0) return '這一組已經抽完了'; ctlClear(); enterGroup(g.id); return ''; }
+  if(c.a==='undo'){ if(!lr||lr.id!==c.k) return '這一輪已經不是最後一輪'; ctlClear(); applyUndo(lr); return ''; }
+  if(c.a==='forfeit'){
+    const i=lr&&lr.id===c.k?lr.slots.findIndex(s=>s.status==='win'&&String(s.num)===String(c.x)):-1;
+    if(i<0) return '最新一輪沒有這個號碼'; ctlClear(); applyForfeit(lr,i); return '';
+  }
+  return '抽獎那一台不認得這個操作，請兩台都重新整理頁面';
+}
+function ctlClear(){ closeSync(); closePanel(); $('help').classList.add('hidden'); poolView=false; }   // 蓋住抽獎畫面的東西先收起來
+
+/* ----- 抽獎那一台：「連接裝置」視窗 ----- */
 function renderSync(){
-  const on=syncOn(),bad=on&&syncInfo.ok===false,b=$('syncBtn');
-  b.classList.toggle('on',on&&!bad); b.classList.toggle('danger',bad);
-  b.textContent=on?(bad?'同步 ⚠':'同步中 ✓'):'同步到電腦';
+  const on=syncOn(),up=!!(host&&host.up),cs=host?host.conns:[],b=$('syncBtn');
+  b.classList.toggle('on',on&&(up||cs.length>0)); b.textContent=on?(cs.length?'已連接 '+cs.length+' 台':up?'等待連接':'連線中…'):'連接裝置';
   $('syncOn').classList.toggle('hidden',!on); $('syncNew').classList.toggle('hidden',!on);
-  $('syncToggle').textContent=on?'關閉同步':'開啟同步'; $('syncToggle').className=on?'':'primary';
+  $('syncToggle').textContent=on?'關閉連接':'開啟連接'; $('syncToggle').className=on?'':'primary';
   if(!on) return;
-  $('syncCode').textContent=S.sync.code; $('syncUrl').textContent=location.origin+location.pathname+'#view='+S.sync.code;
-  const st=$('syncStat'); st.style.color=bad?'var(--bad)':'';
-  st.textContent=syncInfo.ok===null?'正在送出…':bad?'送出失敗（這台沒有網路？）。會自動重試，抽獎不受影響。':'已送出最新名單　'+Core.fmtTime(syncInfo.time);
+  const key=ctlKey(),nc=cs.filter(x=>x.key).length;
+  $('syncCode').textContent=S.sync.code; $('syncUrl').textContent=pageUrl('#view='+S.sync.code);
+  $('syncStat').textContent=up||cs.length?'目前連上：顯示 '+(cs.length-nc)+' 台':'連線中…（要有網路；同一台開了兩個抽獎分頁的話，請關掉另一個）';
+  $('ctlOff').classList.toggle('hidden',!!key); $('ctlOn').classList.toggle('hidden',!key);
+  if(!key) return;
+  $('ctlCode').textContent=S.sync.code+'-'+key;
+  $('ctlStat').textContent='目前連上：操控 '+nc+' 台。這一台請停在抽獎畫面，不要關掉。';
 }
+function setSync(o){ S.sync=Object.assign({},S.sync,o); save(); renderSync(); }
 function syncOpen(){ return !$('syncModal').classList.contains('hidden'); }
 function closeSync(){ $('syncModal').classList.add('hidden'); }
 $('syncBtn').onclick=()=>{ renderSync(); $('syncModal').classList.remove('hidden'); $('syncBtn').blur(); };
 $('syncClose').onclick=closeSync;
 $('syncModal').addEventListener('click',e=>{ if(e.target===$('syncModal')) closeSync(); });
-$('syncToggle').onclick=()=>{ S.sync={on:!syncOn(),code:(S.sync&&S.sync.code)||newCode()}; syncInfo={ok:null,time:0}; save(); renderSync(); };
+$('syncToggle').onclick=()=>{ setSync({on:!syncOn(),code:(S.sync&&S.sync.code)||newCode()}); };
+$('ctlAllow').onclick=()=>setSync({ctl:{on:true,key:newCode()}});
+$('ctlDeny').onclick=()=>setSync({ctl:null});
+$('ctlShare').onclick=async()=>{
+  const b=$('ctlShare'),url=pageUrl('#control='+S.sync.code+ctlKey()); let done='已複製連結 ✓';
+  try{ if(navigator.share&&matchMedia('(pointer:coarse)').matches){ await navigator.share({title:'摸彩操控',url:url}); return; } await navigator.clipboard.writeText(url); }
+  catch(e){ if(e&&e.name==='AbortError') return; done='複製不了，請手動輸入操控碼'; }
+  b.textContent=done; setTimeout(()=>{ b.textContent='分享操控連結'; },2500);
+};
 $('syncNew').onclick=async()=>{
-  if(!(await ask({title:'換一組配對碼？',body:'另一台裝置要輸入新的配對碼，才會繼續更新。',ok:'換新的'}))) return;
-  S.sync={on:true,code:newCode()}; syncInfo={ok:null,time:0}; save(); renderSync();
+  if(!(await ask({title:'換一組配對碼？',body:'配對碼和操控碼都會換掉，其他裝置要重新輸入才會繼續連線。',ok:'換新的'}))) return;
+  setSync({on:true,code:newCode(),ctl:S.sync.ctl?{on:true,key:newCode()}:null});
 };
 
+/* ----- 另一台：連到抽獎那一台（觀看與操控共用） ----- */
+// onMsg(訊息)、onState()；回傳的物件：up＝已連上，away＝找不到抽獎那一台
+function joinHost(code,key,onMsg,onState){
+  const l={up:false,away:false},dev=shortId(); let peer=null,conn=null,dead=false,busy=false,seen=0,skew=0,miss=0,rev='';   // miss＝連續幾次問候沒有回應；rev＝手上名單的版本，問候時帶著，漏掉的名單會補送
+  const down=()=>{ l.up=false; if(!dead) onState(); };
+  const connect=()=>{
+    if(conn) conn.close(); seen=Date.now(); miss=0;
+    const c=conn=peer.connect(HOST_ID+code,{reliable:true,metadata:{key:key,dev:dev}});
+    c.on('open',()=>{ if(c!==conn) c.close(); });   // 較早的嘗試現在才接通：已經不用它了，關掉才不會多算一台
+    c.on('data',d=>{ if(dead||c!==conn||!d) return; seen=Date.now(); miss=0; skew=d.now-Date.now(); if(d.s) rev=d.s.r; if(d.t==='pong') return; l.up=true; l.away=false; onMsg(d); onState(); });
+    c.on('close',()=>{ if(c===conn){ conn=null; down(); } }); c.on('error',()=>{ if(c===conn){ conn=null; down(); } });
+  };
+  const open=async()=>{
+    busy=true; seen=Date.now();
+    try{ await loadPeer(); }catch(e){ busy=false; return; }
+    busy=false; if(dead) return;
+    const p=peer=new window.Peer();
+    p.on('open',()=>{ if(p===peer&&!dead&&!conn) connect(); });
+    p.on('error',e=>{ if(p!==peer||dead) return; if(e.type==='peer-unavailable'){ const c=conn; conn=null; if(c) c.close(); l.away=true; } down(); });
+  };
+  const tick=()=>{
+    if(busy) return; const quiet=Date.now()-seen;
+    // 用「幾次沒回應」判斷斷線，不用經過的時間：分頁在背景時瀏覽器會把計時器放慢到一分鐘一次，看時間會誤判
+    if(conn&&conn.open&&miss<4){ miss++; conn.send({t:'ping',r:rev}); return; }
+    if(conn&&!conn.open&&quiet<12000) return;                        // 正在連
+    if(conn){ const c=conn; conn=null; c.close(); down(); }
+    if(quiet<3000) return;
+    if(peer&&!peer.open&&!peer.disconnected&&!peer.destroyed&&quiet<15000) return;   // 正在跟公用伺服器登記：網路慢時要好幾秒，太早放棄會永遠連不上
+    if(peer&&peer.open&&l.away) connect();                           // 找得到伺服器、只是那一台還沒開：再試一次
+    else { if(peer){ const p=peer; peer=null; p.destroy(); } open(); }
+  };
+  const iv=setInterval(tick,3000),wake=()=>{ if(document.visibilityState==='visible'){ if(Date.now()-seen>8000) miss=3; tick(); } };   // 從背景回來：只要這次沒回應就重連
+  document.addEventListener('visibilitychange',wake); open();
+  l.send=o=>{ if(conn&&conn.open){ if(o.c) o.c.at=Date.now()+skew; conn.send(o); return true; } return false; };
+  l.stop=()=>{ dead=true; l.up=false; clearInterval(iv); document.removeEventListener('visibilitychange',wake); if(peer) peer.destroy(); };
+  return l;
+}
+function showOnly(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); }
+function setHash(h){ try{ history.replaceState(null,'',h||location.pathname); }catch(e){} }
+function leaveLink(){ viewerStop(); remoteStop(); setHash(''); show(S.ready?'draw':'setup'); hostRefresh(); }
+
+/* ----- 觀看模式 ----- */
 let V=null;   // 觀看模式的狀態；null＝不在觀看模式
-function viewerStatus(ok,msg){
-  if(!V) return;
-  $('vBar').classList.toggle('ok',!!ok);
-  $('vStatus').textContent=ok?'已連線　·　配對碼 '+V.code+(V.snap?'　·　更新於 '+Core.fmtTime(V.snap.ts):''):msg;
+function viewerStatus(){
+  if(!V) return; const up=!!(V.link&&V.link.up);
+  $('vBar').classList.toggle('ok',up);
+  $('vStatus').textContent=up?'已連線'+(V.snap?'　·　更新於 '+Core.fmtTime(V.snap.ts):''):V.snap?'連線中斷，重新連線中…（名單會在恢復後自動更新）':V.link&&V.link.away?'還找不到抽獎那一台，會自動再試…':'連線中…';
 }
 function viewerRender(){
   if(!V) return; const s=V.snap,has=!!(s&&s.last&&s.last.n.length);
   $('vTitle').textContent=(s&&s.t)||'摸彩抽獎';
   $('vWait').classList.toggle('hidden',!!s); $('vLast').classList.toggle('hidden',!has); $('vGroups').classList.toggle('hidden',!s);
-  if(!s){ $('vSub').textContent='觀看模式'; $('vWait').innerHTML='等待抽獎的那台裝置送出名單…<br>配對碼 <b>'+esc(V.code)+'</b><br>請確認那一台已經按「同步到電腦」並開啟同步'; return; }
+  if(!s){ $('vSub').textContent='觀看模式'; $('vWait').innerHTML='正在連到抽獎那一台…<br>配對碼 <b>'+esc(V.code)+'</b><br>請確認那一台開著，而且已經在「連接裝置」裡開啟連接'; return; }
   const total=s.g.reduce((a,g)=>a+g.c,0),won=s.g.reduce((a,g)=>a+g.w.length,0);
   $('vSub').textContent='已抽出 '+won+' / '+total+' 份'+(s.rem===0&&total>0?'　·　全部抽完 🎉':'');
   if(has){ const key=s.last.id+'|'+s.last.n.join(','),fresh=key!==V.lastKey; V.lastKey=key;
@@ -902,44 +1129,104 @@ function viewerRender(){
     const ln=s.last.n.length; $('vLastNums').style.fontSize=(ln<=6?9:ln<=12?7:ln<=20?5.5:4.5)+'vmin';   // 一輪抽很多個時字縮小，下面的各組名單才看得到
     $('vLastNums').innerHTML=s.last.n.map(n=>'<span'+(fresh?' class="pop"':'')+'>'+esc(n)+'</span>').join(''); }
   $('vGroups').innerHTML=s.g.map((g,i)=>'<div class="vg'+(i===s.cur?' cur':'')+'"><div class="vl"><span>'+esc(g.l)+'</span><i>'+g.w.length+' / '+g.c+'</i></div><div class="vn'+(g.w.length?'':' none')+'">'+(g.w.length?g.w.map(esc).join(' '):'尚未抽出')+'</div></div>').join('');
-  if(V.es&&V.es.readyState===1) viewerStatus(true);
+  viewerStatus();
 }
-function viewerStop(){ if(!V) return; if(V.es) V.es.close(); clearInterval(V.poll); V=null; }
+function viewerStop(){ if(!V) return; if(V.link) V.link.stop(); V=null; }
 function viewerStart(code){
   code=cleanCode(code); if(code.length<4){ toast('配對碼不對，請再輸入一次','warn'); return; }
-  viewerStop();
-  const me=V={code:code,parts:{},snap:null,es:null,poll:null,lastId:'',lastKey:''},url=SYNC_BASE+code;
-  try{ history.replaceState(null,'','#view='+code); }catch(e){}
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='viewer'));
-  viewerRender(); viewerStatus(false,'連線中…');
-  // 一則訊息＝「編號.第幾段.共幾段.內容」；名單太長時會拆成好幾段，收齊才組回來
-  const feed=m=>{
-    if(V!==me||!m||m.event!=='message'||typeof m.message!=='string') return;
-    if(m.id) me.lastId=m.id;
-    const p=m.message.split('.'),i=+p[1],n=+p[2]; if(p.length<4||!(n>=1)||!(i>=0&&i<n)) return;
-    const box=me.parts[p[0]]||(me.parts[p[0]]={n:n,d:[],got:0});
-    if(box.d[i]==null){ box.d[i]=m.message.slice(p[0].length+p[1].length+p[2].length+3); box.got++; }
-    if(box.got<box.n) return;
-    delete me.parts[p[0]];
-    try{ const s=JSON.parse(box.d.join('')); if(s&&s.v===1&&Array.isArray(s.g)&&(!me.snap||s.ts>=me.snap.ts)){ me.snap=s; viewerRender(); } }catch(e){}
-  };
-  // 補抓：剛連上、斷線重連、以及每 30 秒一次，把這段時間漏掉的訊息抓回來（頻道會保留 12 小時）
-  const catchUp=()=>fetch(url+'/json?poll=1&since='+(me.lastId||'12h')).then(r=>r.ok?r.text():'').then(t=>{ t.split('\n').forEach(line=>{ if(line.trim()){ try{ feed(JSON.parse(line)); }catch(e){} } }); });
-  const openEs=()=>{
-    const es=me.es=new EventSource(url+'/sse');
-    es.onopen=()=>{ if(V!==me) return; viewerStatus(true); catchUp().catch(()=>{}); };
-    es.onmessage=e=>{ try{ feed(JSON.parse(e.data)); }catch(x){} };
-    es.onerror=()=>{ if(V===me) viewerStatus(false,'連線中斷，重新連線中…（名單會在恢復後自動更新）'); };
-  };
-  openEs();
-  me.poll=setInterval(()=>{ if(V!==me) return; if(me.es.readyState===2) openEs(); catchUp().catch(()=>{}); },30000);
+  if(code.length===12){ toast('這是操控碼，請改按「操控模式」','warn',3600); return; }
+  viewerStop(); remoteStop();
+  const me=V={code:code,snap:null,link:null,lastKey:''};
+  setHash('#view='+code); showOnly('viewer'); viewerRender();
+  me.link=joinHost(code,'',d=>{ if(d.s){ me.snap=d.s; viewerRender(); } },viewerStatus);
+  hostRefresh();
 }
 $('viewBtn').onclick=async()=>{
-  const v=await ask({title:'觀看模式',body:'在這台裝置即時顯示另一台的抽獎名單。\n請輸入抽獎那一台「同步到電腦」畫面上的配對碼。',ok:'開始觀看',input:'配對碼（6 碼）'});
+  const v=await ask({title:'觀看模式',body:'在這台裝置即時顯示另一台的抽獎名單。\n請輸入抽獎那一台「連接裝置」畫面上的配對碼。',ok:'開始觀看',input:'配對碼（6 碼）'});
   if(v!==false) viewerStart(v);
 };
-$('vExit').onclick=()=>{ viewerStop(); try{ history.replaceState(null,'',location.pathname); }catch(e){} show(S.ready?'draw':'setup'); };
+$('vExit').onclick=leaveLink;
 $('vFs').onclick=()=>$('fsBtn').onclick();
+
+/* ----- 操控模式 ----- */
+let R=null;   // 操控模式的狀態；null＝不在操控模式
+function remoteGroup(){ return R.snap.g.find(g=>g.i===R.g)||R.snap.g[R.snap.cur]||R.snap.g[0]; }
+function left(g){ return Math.max(0,g.c-g.w.length); }
+function remoteMsg(t,kind){ R.msg=t||''; R.kind=kind||''; }
+function remoteRender(){
+  if(!R) return; const s=R.snap,up=!!(R.link&&R.link.up);
+  $('rBar').classList.toggle('ok',up);
+  $('rStatus').textContent=up?'已連線':R.denied?'已停止':s?'連線中斷，重新連線中…':'連線中…';
+  $('rWait').innerHTML=R.denied?'這組操控碼已經不能用了。<br>請到抽獎那一台的「連接裝置」看新的操控碼，<br>離開之後重新輸入。':(R.link&&R.link.away?'還找不到抽獎那一台，會自動再試…':'正在連到抽獎那一台…')+'<br>請確認它開著，而且在「連接裝置」裡<br>已經允許另一台操控。';
+  $('rWait').classList.toggle('hidden',!!s&&!R.denied); $('rMain').classList.toggle('hidden',!s||R.denied);
+  $('rTitle').textContent=(s&&s.t)||'摸彩抽獎';
+  if(!s||!s.g.length){ $('rSub').textContent='操控模式'; return; }
+  const g=remoteGroup(),rem=left(g),idle=up&&!R.wait&&!R.busy; R.g=g.i;
+  $('rSub').innerHTML='本組還剩 <b>'+rem+'</b>　全場還剩 <b>'+s.rem+'</b>';
+  $('rGroup').innerHTML=s.g.map(x=>'<option value="'+esc(x.i)+'"'+(left(x)?'':' disabled')+'>'+esc(x.l)+'（剩 '+left(x)+'/'+x.c+'）</option>').join(''); $('rGroup').value=g.i; $('rGroup').disabled=!idle;
+  const top=Math.min(25,rem||1); if(R.n>top) R.n=top;
+  if(document.activeElement!==$('rN')) $('rN').value=R.n;
+  $('rN').disabled=$('rMinus').disabled=$('rPlus').disabled=!idle||!rem; if(R.n<=1) $('rMinus').disabled=true; if(R.n>=top) $('rPlus').disabled=true;
+  const k=s.g.indexOf(g),nx=rem?null:s.g.slice(k+1).concat(s.g.slice(0,k)).find(left); R.next=nx?nx.i:'';
+  $('rGo').textContent=R.busy?'抽獎機滾動中…':R.wait?'傳送中…':s.rem===0?'全部抽完 🎉':rem?'抽獎 '+R.n+' 個':'下一組 ▶ '+nx.l;
+  $('rGo').disabled=!idle||s.rem===0; $('rSkip').disabled=!R.busy||!up;
+  $('rMsg').textContent=R.msg; $('rMsg').className=R.kind;
+  const l=s.last; $('rLast').classList.toggle('hidden',!l);
+  if(l){ $('rLastLabel').textContent='最新一輪（第 '+l.id+' 輪　'+l.l+'）';
+    $('rNums').innerHTML=l.n.map(n=>'<button>'+esc(n)+'</button>').join(''); Array.from($('rNums').children).forEach((b,i)=>{ b.disabled=!idle; b.onclick=()=>remoteForfeit(l,l.n[i]); });
+    $('rUndo').disabled=!idle; }
+}
+function remoteSend(c){
+  const me=R; if(!me||!me.snap) return;
+  c.id=shortId();
+  if(c.a==='skip'){ $('rSkip').disabled=true; me.link.send({t:'cmd',c:c}); return; }
+  if(me.wait||me.busy) return;
+  if(c.r===undefined) c.r=me.snap.r;
+  remoteMsg(''); clearTimeout(me.timer);
+  if(!me.link.send({t:'cmd',c:c})){ remoteMsg('還沒連上抽獎那一台，請等連線恢復再按一次。','bad'); remoteRender(); return; }
+  me.wait=c.id; remoteRender();
+  me.timer=setTimeout(()=>{ if(R!==me||me.wait!==c.id) return; me.wait=''; remoteMsg('抽獎那一台沒有回應。請確認它開著、停在抽獎畫面，而且有網路。','bad'); remoteRender(); },12000);
+}
+function remoteGot(d){
+  if(d.t==='deny'){ R.denied=true; R.link.stop(); try{ localStorage.removeItem(LAST_CTL); }catch(e){} return; }
+  if(d.t==='err'){ if(d.id===R.wait){ R.wait=''; remoteMsg(d.msg,'bad'); } return; }
+  if(d.t==='busy'||d.busy){ R.wait=''; R.busy=true; remoteMsg(''); }
+  if(d.t==='hello') R.busy=!!d.busy;
+  const s=d.s,old=R.snap; if(!s) return;
+  R.snap=s; if(!old) R.n=Math.max(1,Math.min(25,s.n||5));
+  if(d.t==='list') R.busy=false;
+  if(!old||old.r!==s.r){ R.wait=''; R.g=s.g[s.cur]?s.g[s.cur].i:''; remoteMsg(''); }
+}
+async function remoteForfeit(l,num){
+  const r=R.snap.r;
+  if(await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，之後不會再被抽到。',ok:'棄權並補抽'})) remoteSend({a:'forfeit',k:l.id,x:num,r:r});
+}
+function remoteStop(){ if(!R) return; if(R.link) R.link.stop(); clearTimeout(R.timer); R=null; }
+function remoteStart(code){
+  code=cleanCode(code); if(code.length!==12){ toast(code.length===6?'這是觀看用的配對碼，操控碼有 12 碼':'操控碼不對，應該有 12 碼','warn',3600); return; }
+  viewerStop(); remoteStop();
+  const me=R={snap:null,link:null,g:'',n:5,wait:'',busy:false,denied:false,msg:'',kind:'',timer:null};
+  try{ localStorage.setItem(LAST_CTL,code); }catch(e){}
+  setHash('#control='+code); showOnly('remote'); remoteRender();
+  me.link=joinHost(code.slice(0,6),code.slice(6),d=>{ if(R===me) remoteGot(d); },remoteRender);
+  hostRefresh();
+}
+$('remoteBtn').onclick=async()=>{
+  let last=''; try{ last=localStorage.getItem(LAST_CTL)||''; }catch(e){}
+  const v=await ask({title:'操控模式',body:'用這台裝置操控另一台抽獎。\n請輸入抽獎那一台「連接裝置」畫面上的操控碼。',ok:'開始操控',input:'操控碼（12 碼）',value:last});
+  if(v!==false) remoteStart(v);
+};
+$('rExit').onclick=leaveLink;
+$('rGroup').onchange=e=>{ R.g=e.target.value; remoteSend({a:'group',g:R.g}); };
+$('rMinus').onclick=()=>{ R.n--; remoteRender(); };
+$('rPlus').onclick=()=>{ R.n++; remoteRender(); };
+$('rN').onchange=e=>{ const v=parseInt(e.target.value,10); R.n=v>=1?v:1; e.target.blur(); remoteRender(); };
+$('rGo').onclick=()=>{ if(left(remoteGroup())) remoteSend({a:'draw',g:R.g,n:R.n}); else if(R.next) remoteSend({a:'group',g:R.next}); };
+$('rSkip').onclick=()=>remoteSend({a:'skip'});
+$('rUndo').onclick=async()=>{
+  const l=R.snap.last,r=R.snap.r;
+  if(await ask({title:'撤銷第 '+l.id+' 輪？',body:'只在操作失誤時使用，例如數量打錯。\n這一輪的號碼（含棄權的）會全部回到號碼池，這一輪的獎項退回。',ok:'撤銷這一輪',danger:true})) remoteSend({a:'undo',k:l.id,r:r});
+};
 
 /* ---------- 鍵盤 ---------- */
 document.addEventListener('keydown',e=>{
@@ -958,7 +1245,8 @@ document.addEventListener('keydown',e=>{
 /* ---------- 啟動 ---------- */
 load();
 show(S.ready?'draw':'setup');
-{ const hv=/[#&]view=([A-Za-z0-9]+)/.exec(location.hash); if(hv) viewerStart(hv[1]); }   // 網址帶 #view=配對碼：直接進觀看模式
+{ const h=/[#&](view|control)=([A-Za-z0-9-]+)/.exec(location.hash); if(h) (h[1]==='view'?viewerStart:remoteStart)(h[2]); }   // 網址帶 #view=配對碼 或 #control=操控碼：直接進那個模式
+hostRefresh();
 // 離線支援：開過一次之後，沒有網路也能再打開（sw.js）
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
