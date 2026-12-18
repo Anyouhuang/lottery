@@ -221,6 +221,22 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   </div>
 
   <div class="card">
+   <h2>4. 抽獎動畫</h2>
+   <p class="note">調整抽獎機要滾多久。改了馬上生效，不用按下面的按鈕；抽獎時一樣可以按「跳過動畫」。</p>
+   <div class="row">
+     <label for="animLead">彩球先滾</label>
+     <input id="animLead" type="number" inputmode="decimal" min="0" max="30" step="0.5" style="width:96px">
+     <span>秒，再開始掉球</span>
+     <span id="animPresets"><button class="sm" data-lead="2">短 2 秒</button> <button class="sm" data-lead="4">一般 4 秒</button> <button class="sm" data-lead="8">長 8 秒</button></span>
+   </div>
+   <div class="row">
+     <label for="animGap">每顆球掉出來的間隔</label>
+     <select id="animGap"><option value="0.5">快</option><option value="1">一般</option><option value="2">慢</option></select>
+   </div>
+   <div class="info" id="animInfo"></div>
+  </div>
+
+  <div class="card">
    <div id="setupSummary" class="info" style="font-size:16px;margin-bottom:12px"></div>
    <div class="row">
      <button id="startBtn" class="primary" style="font-size:18px">開始抽獎（切換到抽獎畫面）</button>
@@ -331,7 +347,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <h3>每一輪（主持人說要抽幾個）</h3>
  <ol start="4">
   <li>左下角黃框「<b>本輪抽 ＿ 個</b>」填數字（一輪最多 25 個），黃色按鈕會跟著顯示「抽獎 N 個」，先確認這個數字再按。</li>
-  <li>按黃色按鈕或 <span class="k">Enter</span> → <b>抽獎機</b>出現：寫著號碼的彩球在圓筒裡滾動大約 4 秒，中獎的球一顆顆從底部掉出來排成一列，最後換成大字號碼。趕時間可以按「跳過動畫」、按 <span class="k">Space</span>，或直接點一下動畫。</li>
+  <li>按黃色按鈕或 <span class="k">Enter</span> → <b>抽獎機</b>出現：寫著號碼的彩球在圓筒裡滾動幾秒（預設 4 秒），中獎的球一顆顆從底部掉出來排成一列，最後換成大字號碼。趕時間可以按「跳過動畫」、按 <span class="k">Space</span>，或直接點一下動畫。</li>
   <li>布幕最上面是<b>目前獎項</b>，第二排「<b>本組還剩 / 全場還剩</b>」每輪自動更新，主持人看這兩個數字講話。</li>
  </ol>
  <h3>有人不在場</h3>
@@ -351,6 +367,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <h3>其他按鈕</h3>
  <ul>
   <li>「<b>號碼池</b>」：把目前還沒中獎的所有號碼攤在布幕上，給大家看。「<b>側欄</b>」：開關右邊的已抽出名單。「<b>設定</b>」：回設定頁改號碼範圍或獎項。</li>
+  <li><b>動畫太長或太短</b>：到「設定」頁的「4. 抽獎動畫」，調整彩球先滾幾秒、每顆球掉出來的間隔。改了馬上生效，回抽獎畫面按「取消，回到抽獎畫面」就可以。</li>
   <li>「<b>＋ 加獎</b>」（臨時加獎）：選要加到哪一組、填份數，或選「新增一組」填名稱、金額、份數 → 確定。剩餘數立刻更新，加獎會留紀錄。抽完才加也可以，按鈕會重新亮起。</li>
   <li>「<b>清單／匯出</b>」：看全部得獎號碼、棄權名單和加獎紀錄；也可以在清單裡對某個號碼按「棄權補抽」。</li>
  </ul>
@@ -564,6 +581,7 @@ function renderSetup(){
   $('listText').value=st.listText||''; $('titleIn').value=S.title||'';
   DG=JSON.parse(JSON.stringify(S.groups));
   renderGroups(); updateSetupInfo();
+  renderAnimCfg();
   $('startBtn').textContent=S.ready?'套用設定，回到抽獎畫面':'開始抽獎（切換到抽獎畫面）';
   $('cancelBtn').classList.toggle('hidden',!S.ready);
 }
@@ -604,6 +622,18 @@ function updateSetupInfo(){
 ['rangeFrom','rangeTo','listText','titleIn'].forEach(id=>$(id).addEventListener('input',updateSetupInfo));
 ['srcRange','srcList'].forEach(id=>$(id).addEventListener('change',updateSetupInfo));
 $('addGroup').onclick=()=>{ commitGroups(); DG.push({id:'g'+Date.now().toString(36),name:'',amount:'',count:1}); renderGroups(); updateSetupInfo(); const last=$('groupsBody').querySelector('tr:last-child .gName'); if(last) last.focus(); };
+function renderAnimCfg(){
+  const cfg=animCfg(),n=S.lastN||5,sec=x=>(Math.round(x*2)/2)+' 秒';
+  if(document.activeElement!==$('animLead')) $('animLead').value=cfg.lead;
+  $('animGap').value=String(cfg.gap);
+  Array.from($('animPresets').children).forEach(b=>b.classList.toggle('on',+b.dataset.lead===cfg.lead));
+  $('animInfo').textContent='照這個設定：一輪抽 '+n+' 個大約 '+sec(animTotal(n))+'，只抽 1 個大約 '+sec(animTotal(1))+'。';
+}
+function setAnimCfg(o){ S.anim=Object.assign(animCfg(),o); save(); renderAnimCfg(); }
+$('animLead').oninput=e=>{ const v=parseFloat(e.target.value); if(v>=0&&v<=30) setAnimCfg({lead:v}); };
+$('animLead').onchange=()=>{ $('animLead').value=animCfg().lead; };   // 空白或超出範圍：改回目前的設定
+$('animGap').onchange=e=>setAnimCfg({gap:+e.target.value});
+$('animPresets').onclick=e=>{ const b=e.target.closest('button'); if(b) setAnimCfg({lead:+b.dataset.lead}); };
 $('startBtn').onclick=async()=>{
   const T=draft();
   if(!T.pool.length){ toast('請先設定號碼來源','warn'); return; }
@@ -802,12 +832,16 @@ function runMachine(stage,nums,lead,stagger){
   cv.onclick=skipAnim;
   return {total:lead+(n-1)*stagger+OUT1+OUT2+.9,stop(){ cancelAnimationFrame(raf); cv.remove(); }};
 }
+// 動畫時間的設定（設定頁「4. 抽獎動畫」）：lead＝先滾幾秒才掉第一顆，gap＝掉球間隔的倍數
+function animCfg(){ const a=S.anim||{},lead=Number(a.lead),gap=Number(a.gap); return {lead:lead>=0&&lead<=30?lead:4,gap:gap===0.5||gap===2?gap:1}; }
+function animGap(n,cfg){ return Math.max(.14,Math.min(.7,4.9/n))*cfg.gap; }
+function animTotal(n,idxs){ const cfg=animCfg(); return (idxs?Math.min(2.5,cfg.lead):cfg.lead)+(n-1)*animGap(n,cfg)+1.72; }   // 1.72＝最後一顆掉下來＋停留
 function startAnim(round,idxs,baseDelay,onDone){
   const tiles=Array.from($('stage').querySelectorAll('.tile')).filter(t=>!idxs||idxs.indexOf(+t.dataset.i)>=0); if(!tiles.length) return;
   const idx=tiles.map(t=>+t.dataset.i).filter(i=>round.slots[i]&&round.slots[i].num!=null),nums=idx.map(i=>round.slots[i].num),n=nums.length;
   const st={round:round,timers:[]};
   // 抽獎機是這個頁面的主要內容，裝置設定「減少動態效果」時也照播（可以用「跳過動畫」略過）
-  const m=!n?null:runMachine($('stage'),nums,idxs?2.5:4,Math.max(.14,Math.min(.7,4.9/n)));
+  const cfg=animCfg(),m=!n?null:runMachine($('stage'),nums,idxs?Math.min(2.5,cfg.lead):cfg.lead,animGap(n,cfg));   // 棄權補抽只掉一顆，最多滾 2.5 秒
   function finish(){ st.timers.forEach(clearTimeout); if(m) m.stop(); anim=null; renderDraw(); syncQueue(); $('stage').querySelectorAll('.tile').forEach(t=>{ if(idx.indexOf(+t.dataset.i)>=0) t.classList.add('pop'); }); if(onDone) onDone(); else afterRound(round); }
   st.skip=finish;
   st.timers.push(setTimeout(()=>{ if(anim===st) finish(); },m?m.total*1000:300));
