@@ -17,7 +17,9 @@
   --bar:#0d1328;--panel:#0f1530;--chip:#1e2748;--rule:#1f2850;--fg2:#dfe4f5;--veil:rgba(5,8,20,.92);
   --hdr:#111937;--hdr2:#0a0f1f;--hdr-muted:var(--muted);--hdr-num:var(--good);
   --tile-line:var(--line);--tile-hover:#5b6aa3;
-  --drum1:#1c2750;--drum2:#0d1328;--rim:#5b6aa3;--tray:rgba(23,32,64,.75)}
+  --drum1:#1c2750;--drum2:#0d1328;--rim:#5b6aa3;--tray:rgba(23,32,64,.75);
+  --hi:#fff;--hdr-fg:#fff;--hdr-acc:var(--accent);--num:var(--accent);--btn:var(--accent);--on-btn:#211a00;
+  --danger-fg:#ff8a8a;--danger-line:#7a3030;--warn-fg:#ffb4b4}
 /* 聖誕紅綠：松綠色的底、紅色的標題列和號碼格、金色的號碼和邊框 */
 :root[data-theme="xmas"]{--bg:#0b2619;--bg2:#12382a;--tile:#a01b28;--line:#2c6a4b;--fg:#fdf8ee;--muted:#b5cdbd;--accent:#ffd166;--good:#86e0a8;--bad:#ff7a7a;--info:#f2c14e;
   --bar:#081d13;--panel:#0e2f21;--chip:#1b4a36;--rule:#1f4d38;--fg2:#e8f1ea;--veil:rgba(3,16,10,.92);
@@ -29,9 +31,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:10px;padding:10px 16px;white-space:nowrap}
 button:hover{border-color:var(--accent)}
 button:disabled{opacity:.35;cursor:not-allowed}
-button.primary{background:var(--accent);color:#211a00;border-color:var(--accent);font-weight:800}
-button.primary kbd{color:#5a4a10;background:#f3c75a;border-color:#d9ad3d}
-button.danger{border-color:#7a3030;color:#ff8a8a}
+button.primary{background:var(--btn);color:var(--on-btn);border-color:var(--btn);font-weight:800}
+button.primary kbd{color:inherit;background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.25);opacity:.8}
+button.danger{border-color:var(--danger-line);color:var(--danger-fg)}
 button.danger.fill{background:#b3261e;color:#fff;border-color:#b3261e;font-weight:800}
 button.on{border-color:var(--good);color:var(--good)}
 button.sm{padding:4px 10px;font-size:14px;border-radius:8px}
@@ -49,7 +51,7 @@ textarea{width:100%;min-height:110px;resize:vertical;font-family:ui-monospace,Co
 .card p.note{color:var(--muted);margin:6px 0 10px;font-size:14px;line-height:1.5}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .info{color:var(--muted);font-size:14px;line-height:1.5}
-.warn{color:#ffb4b4}
+.warn{color:var(--warn-fg)}
 .ok{color:var(--good)}
 table.g{width:100%;border-collapse:collapse}
 table.g th,table.g td{padding:6px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
@@ -59,10 +61,10 @@ h1{margin:0 0 6px;font-size:26px}
 .sub{color:var(--muted);margin:0 0 20px}
 /* ---- 抽獎頁 ---- */
 #hdr{display:flex;flex-direction:column;align-items:center;padding:1.2vh 2vw .6vh;border-bottom:1px solid var(--line);background:linear-gradient(var(--hdr),var(--hdr2))}
-#hdr .big{font-size:7.6vmin;font-weight:900;line-height:1.15;color:#fff;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdr .big{font-size:7.6vmin;font-weight:900;line-height:1.15;color:var(--hdr-fg);text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hdr .hrow{display:flex;gap:4vw;align-items:baseline;justify-content:center;flex-wrap:wrap;font-size:3vmin;color:var(--hdr-muted);margin-top:.3vh}
 #hdr .hk b{font-size:5.6vmin;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
-#hdr .hk b.c{color:var(--accent)}
+#hdr .hk b.c{color:var(--hdr-acc)}
 #hdr .hk b.r{color:var(--hdr-num)}
 #hdr .hk.sm{font-size:2.2vmin}
 #roundBar{text-align:center;color:var(--muted);font-size:2.6vmin;padding:.8vh 0 0;min-height:3.4vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,7 +72,7 @@ h1{margin:0 0 6px;font-size:26px}
 #stage{flex:1;min-width:0;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:1.2vh 2.2vw;position:relative}
 .tile{background:var(--tile);border:.45vmin solid var(--tile-line);border-radius:2vmin;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s,background .15s;overflow:hidden}
 .tile:hover{border-color:var(--tile-hover)}
-.tile .num{font-weight:900;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile .num{font-weight:900;line-height:1;color:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tile.sel{border-color:var(--bad);box-shadow:0 0 0 .7vmin rgba(255,90,90,.35);background:#2a1620}
 .tile.empty .num{color:var(--muted)}
 .tile .badge{position:absolute;top:.8vmin;right:1vmin;background:var(--good);color:#06302a;font-weight:800;font-size:2.2vmin;padding:.2vmin 1vmin;border-radius:1vmin}
@@ -80,15 +82,15 @@ h1{margin:0 0 6px;font-size:26px}
 .machine{position:absolute;inset:0;width:100%;height:100%;background:var(--bg);cursor:pointer}
 /* 號碼池／開場畫面 */
 .pv{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;gap:1.6vh;overflow:hidden}
-.pv .ttl{font-size:6.5vmin;font-weight:900;color:#fff;text-align:center;line-height:1.2}
+.pv .ttl{font-size:6.5vmin;font-weight:900;color:var(--hi);text-align:center;line-height:1.2}
 .pv .ph{color:var(--muted);font-size:2.8vmin;text-align:center}
 .pv .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.7vmin;max-width:100%;overflow:auto;padding:0 1vw}
-.pv .chip{background:var(--tile);border:1px solid var(--tile-line);border-radius:.8vmin;padding:.3vmin 1.1vmin;font-size:2.3vmin;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.pv .chip{background:var(--tile);border:1px solid var(--tile-line);border-radius:.8vmin;padding:.3vmin 1.1vmin;font-size:2.3vmin;font-weight:700;color:var(--num);font-variant-numeric:tabular-nums}
 /* 側欄：已抽出名單 */
 #side{width:16vw;min-width:200px;max-width:280px;border-left:1px solid var(--line);background:var(--bar);overflow:auto;padding:1vh 1vw;font-size:clamp(12px,1.9vmin,16px);display:flex;flex-direction:column}
 #side .sh{color:var(--muted);letter-spacing:.08em;margin-bottom:.8vh}
 .sg{margin-bottom:1vh}
-.sgl{display:flex;justify-content:space-between;gap:6px;color:#fff;font-weight:700}
+.sgl{display:flex;justify-content:space-between;gap:6px;color:var(--hi);font-weight:700}
 .sgl span{color:var(--muted);font-weight:400;white-space:nowrap}
 .sgn{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.55;word-break:break-word}
 .sgn .x{color:var(--muted);font-weight:400;text-decoration:line-through}
@@ -96,13 +98,28 @@ h1{margin:0 0 6px;font-size:26px}
 #ctl{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);background:var(--bar);flex-wrap:wrap}
 #ctl .sep{width:1px;height:28px;background:var(--line);margin:0 2px;flex:none}
 #ctl label{color:var(--muted);font-size:14px;white-space:nowrap}
-#ctl label.n{color:#fff;font-size:18px;font-weight:700}
+#ctl label.n{color:var(--hi);font-size:18px;font-weight:700}
 #ctl .cnt{display:flex;align-items:center;gap:6px;background:var(--chip);border:2px solid var(--accent);border-radius:12px;padding:3px 10px;flex:none}
 #ctl button{padding:8px 12px;flex:none}
+#ctl .cg{display:contents}
+#ctl .cg>*{order:4}
+#ctl #groupSel{order:1}
+#ctl .cg>.cnt{order:2}
 
 #countIn{width:92px;font-size:30px;font-weight:900;text-align:center;padding:2px 4px;flex:none;color:var(--accent);border:none;background:var(--bar)}
 #groupSel{max-width:230px;min-width:120px;text-overflow:ellipsis;padding:8px 10px}
-#drawBtn{font-size:20px;padding:8px 22px}
+#drawBtn{font-size:20px;padding:8px 22px;order:3}
+#drawBtn .b1{margin-right:.5em}
+#drawBtn kbd{margin-left:.5em}
+/* 圓形抽獎按鈕：放在控制列正中間，其他按鈕分在左右兩邊 */
+#ctl.round{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 18px}
+#ctl.round .cg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#ctl.round .cl{justify-content:flex-end}
+#ctl.round .sep,#ctl.round #drawBtn kbd{display:none}
+#ctl.round #drawBtn{order:0;width:clamp(100px,15vmin,140px);height:clamp(100px,15vmin,140px);border-radius:50%;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:normal;line-height:1.15;font-size:clamp(17px,2.5vmin,24px);box-shadow:0 0 0 .5vmin rgba(128,128,128,.22),0 .8vmin 2vmin rgba(0,0,0,.4)}
+#ctl.round #drawBtn .b1{margin:0}
+#ctl.round #drawBtn .b2{font-size:.82em;max-width:92%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-all}
+#ctl.round #drawBtn b{font-size:1.5em}
 #drawBtn b{font-size:26px}
 .spacer{flex:1}
 kbd{font:12px ui-monospace,monospace;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--muted)}
@@ -134,14 +151,15 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #help h3{margin:22px 0 8px;font-size:clamp(16px,2.4vmin,22px);color:var(--accent)}
 #help ol,#help ul{margin:0;padding-left:1.4em;font-size:clamp(15px,2.2vmin,20px);line-height:1.7}
 #help li{margin:4px 0}
-#help b{color:#fff}
+#help b{color:var(--hi)}
 #help .k{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:0 8px;font-weight:700;color:var(--accent)}
 #help .top{display:flex;align-items:center;gap:12px}
 #help .top .spacer{flex:1}
-#toast{position:fixed;left:50%;top:20vh;transform:translateX(-50%);background:var(--chip);border:2px solid var(--info);color:#fff;padding:14px 26px;border-radius:14px;font-size:3.2vmin;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:20vh;transform:translateX(-50%);background:var(--chip);border:2px solid var(--info);color:var(--fg);padding:14px 26px;border-radius:14px;font-size:3.2vmin;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.warn{border-color:var(--bad);background:#3a1620}
 #toast.good{border-color:var(--good);background:#0f2e2a}
+#toast.warn,#toast.good,#saveWarn{color:#fff}
 #saveWarn{position:fixed;left:12px;bottom:70px;background:#3a1620;border:1px solid var(--bad);padding:8px 12px;border-radius:10px;font-size:14px;z-index:15}
 /* 同步到另一台裝置：設定視窗 */
 #syncModal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:40}
@@ -150,34 +168,34 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #syncCode,#ctlCode{font:900 clamp(26px,5vmin,44px) ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--accent);margin:4px 0;user-select:all;-webkit-user-select:all}
 #syncModal .mbox{max-height:96vh;overflow:auto}
 #syncModal .lk{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-#syncModal .lk h3{margin:0 0 4px;font-size:17px;color:#fff}
-#syncModal .info b{color:#fff}
+#syncModal .lk h3{margin:0 0 4px;font-size:17px;color:var(--hi)}
+#syncModal .info b{color:var(--hi)}
 #ctlAllow{margin-top:8px}
 /* 觀看模式：另一台裝置上給大家看的得獎名單 */
 #vHdr{display:flex;flex-direction:column;align-items:center;padding:1.4vh 2vw 1vh;border-bottom:1px solid var(--line);background:linear-gradient(var(--hdr),var(--hdr2))}
-#vTitle{font-size:6vmin;font-weight:900;line-height:1.15;color:#fff;text-align:center}
+#vTitle{font-size:6vmin;font-weight:900;line-height:1.15;color:var(--hdr-fg);text-align:center}
 #vSub{font-size:2.6vmin;color:var(--hdr-muted);margin-top:.3vh}
 #vBody{flex:1;min-height:0;overflow:auto;padding:1.8vh 2.4vw;display:flex;flex-direction:column;gap:1.8vh}
 #vWait{margin:auto;text-align:center;color:var(--muted);font-size:3.2vmin;line-height:1.8}
 #vWait b{color:var(--accent);font:900 6vmin ui-monospace,Consolas,monospace;letter-spacing:.14em}
 #vLast{background:var(--bg2);border:.4vmin solid var(--accent);border-radius:2vmin;padding:1.4vh 1.6vw 2vh;text-align:center}
-#vLast .ll{font-size:3.6vmin;font-weight:800;color:#fff}
+#vLast .ll{font-size:3.6vmin;font-weight:800;color:var(--hi)}
 #vLast .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vmin 1.8vmin;margin-top:1.2vh;font-size:9vmin}
-#vLast .ln span{font-size:1em;font-weight:900;line-height:1;color:var(--accent);background:var(--tile);border:.35vmin solid var(--tile-line);border-radius:1.6vmin;padding:1.2vmin 2.4vmin;font-variant-numeric:tabular-nums}
+#vLast .ln span{font-size:1em;font-weight:900;line-height:1;color:var(--num);background:var(--tile);border:.35vmin solid var(--tile-line);border-radius:1.6vmin;padding:1.2vmin 2.4vmin;font-variant-numeric:tabular-nums}
 #vLast .ln span.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 #vGroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,36vmin),1fr));gap:1.6vmin}
 .vg{background:var(--bg2);border:1px solid var(--line);border-radius:1.6vmin;padding:1.2vmin 1.8vmin}
 .vg.cur{border-color:var(--accent)}
-.vg .vl{display:flex;justify-content:space-between;gap:1vw;font-size:3vmin;font-weight:800;color:#fff}
+.vg .vl{display:flex;justify-content:space-between;gap:1vw;font-size:3vmin;font-weight:800;color:var(--hi)}
 .vg .vl i{font-style:normal;font-weight:600;color:var(--muted);white-space:nowrap}
 .vg .vn{font-size:4.2vmin;font-weight:800;line-height:1.4;color:var(--accent);margin-top:.4vmin;font-variant-numeric:tabular-nums;word-spacing:.5em}
 .vg .vn.none{font-size:2.6vmin;font-weight:500;color:var(--muted);word-spacing:normal}
 #panel:not(.open){box-shadow:none}   /* 收起來時陰影不要露在畫面右緣 */
 /* 操控模式：單手拿手機也好按 */
 #rHdr{text-align:center;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(var(--hdr),var(--hdr2))}
-#rTitle{font-size:20px;font-weight:800;color:#fff}
+#rTitle{font-size:20px;font-weight:800;color:var(--hdr-fg)}
 #rSub{font-size:16px;color:var(--hdr-muted)}
-#rSub b{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+#rSub b{font-size:24px;color:var(--hdr-acc);font-variant-numeric:tabular-nums}
 #rBody{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;touch-action:manipulation}
 #rWait{margin:auto;text-align:center;color:var(--muted);line-height:1.9}
 #rMain{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
@@ -198,7 +216,13 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #vBar.ok .dot,#rBar.ok .dot{background:var(--good)}
 /* 設定頁的配色按鈕 */
 #themeList button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px}
-#themeList i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.45);flex:none}
+#themeList i{width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);flex:none}
+#colorRow{gap:18px}
+.cp{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+.cp input{width:68px;height:46px;padding:3px;cursor:pointer}
+/* 設定頁的二選一按鈕 */
+.ol{min-width:7.5em;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -254,6 +278,25 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
    <h2>5. 畫面配色</h2>
    <p class="note">改了馬上生效。用「連接裝置」時，顯示名單和操控的那幾台也會跟著換成同一個配色。</p>
    <div class="row" id="themeList"></div>
+   <div id="customBox" class="hidden">
+    <p class="note">點色塊選顏色。其他細部的顏色（文字、邊框、按鈕底色）會自動配好。</p>
+    <div class="row" id="colorRow">
+     <label class="cp"><input type="color" data-k="bg"><span>背景</span></label>
+     <label class="cp"><input type="color" data-k="hdr"><span>標題列</span></label>
+     <label class="cp"><input type="color" data-k="tile"><span>號碼格</span></label>
+     <label class="cp"><input type="color" data-k="num"><span>號碼數字</span></label>
+     <label class="cp"><input type="color" data-k="btn"><span>抽獎按鈕</span></label>
+    </div>
+    <div class="warn hidden" id="colorWarn"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>6. 抽獎方式</h2>
+   <p class="note">改了馬上生效。</p>
+   <div class="row"><span class="ol">每一輪抽幾個</span><span class="seg" id="optAll"><button data-v="1">整組一次抽完</button><button data-v="0">每輪自己填數量</button></span></div>
+   <div class="row"><span class="ol">抽獎按鈕</span><span class="seg" id="optRound"><button data-v="1">圓形大按鈕，放中間</button><button data-v="0">長條按鈕，放左邊</button></span></div>
+   <div class="info">「整組一次抽完」時一輪最多 25 個，獎項超過 25 份會分成幾輪抽。</div>
   </div>
 
   <div class="card">
@@ -283,13 +326,16 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <div id="side"><div class="sh">已抽出號碼</div><div id="sideList"></div><div class="sf" id="sideFoot"></div></div>
  </div>
  <div id="ctl">
+  <div class="cg cl">
   <select id="groupSel" title="獎項組"></select>
   <span class="cnt"><label class="n">本輪抽</label><input id="countIn" type="number" min="1" max="25" value="5"><label class="n">個</label></span>
-  <button id="drawBtn" class="primary">抽獎 <kbd>Enter</kbd></button>
   <button id="skipBtn" disabled>跳過動畫 <kbd>Space</kbd></button>
   <span class="sep"></span>
   <button id="addBtn">＋ 加獎</button>
   <button id="undoBtn">撤銷上一輪</button>
+  </div>
+  <button id="drawBtn" class="primary">抽獎</button>
+  <div class="cg cr">
   <button id="poolBtn">號碼池</button>
   <button id="sideBtn">側欄</button>
   <button id="listBtn">清單／匯出</button>
@@ -297,6 +343,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <button id="setupBtn">設定</button>
   <button id="fsBtn" class="sm">全螢幕</button>
   <button id="helpBtn" class="sm">教學</button>
+  </div>
  </div>
 </div>
 
@@ -319,7 +366,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <div id="rMain" class="hidden">
    <label class="rl" for="rGroup">獎項</label>
    <select id="rGroup"></select>
-   <label class="rl" for="rN">這一輪抽幾個</label>
+   <label class="rl" for="rN" id="rNLabel">這一輪抽幾個</label>
    <div id="rCnt"><button id="rMinus" aria-label="少抽一個">−</button><input id="rN" type="number" inputmode="numeric" min="1" max="25"><button id="rPlus" aria-label="多抽一個">＋</button></div>
    <button id="rGo" class="primary"></button>
    <button id="rSkip" disabled>跳過動畫</button>
@@ -357,7 +404,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 <!-- ================= 使用教學 ================= -->
 <div id="help" class="hidden"><div class="hb">
  <div class="top"><h2>使用教學</h2><span class="spacer"></span><button id="helpClose">關閉 <kbd>Esc</kbd></button></div>
- <div class="info">一個人操作筆電或平板，畫面投影到布幕。只會用到：填數字、按黃色按鈕、點號碼。有鍵盤時 <span class="k">Enter</span> 等於按黃色按鈕；平板沒有鍵盤，直接點畫面上的按鈕就可以。</div>
+ <div class="info">一個人操作筆電或平板，畫面投影到布幕。只會用到：填數字、按抽獎按鈕、點號碼。有鍵盤時 <span class="k">Enter</span> 等於按抽獎按鈕；平板沒有鍵盤，直接點畫面上的按鈕就可以。</div>
  <h3>開始前（工作人員）</h3>
  <ol>
   <li>打開這個網頁，在設定頁填<b>號碼範圍</b>（例如 1～100），或選「貼上號碼清單」貼上自己的號碼；確認<b>獎項組與份數</b>，按「開始抽獎」。</li>
@@ -366,8 +413,8 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  </ol>
  <h3>每一輪（主持人說要抽幾個）</h3>
  <ol start="4">
-  <li>左下角黃框「<b>本輪抽 ＿ 個</b>」填數字（一輪最多 25 個），黃色按鈕會跟著顯示「抽獎 N 個」，先確認這個數字再按。</li>
-  <li>按黃色按鈕或 <span class="k">Enter</span> → <b>抽獎機</b>出現：寫著號碼的彩球在圓筒裡滾動幾秒（預設 4 秒），中獎的球一顆顆從底部掉出來排成一列，最後換成大字號碼。趕時間可以按「跳過動畫」、按 <span class="k">Space</span>，或直接點一下動畫。</li>
+  <li>下方正中間的圓形<b>抽獎按鈕</b>會寫著這一輪要抽幾個。預設是<b>把這一組獎項一次抽完</b>（一輪最多 25 個，超過會分成幾輪）。想每輪自己決定數量：到「設定」頁的「6. 抽獎方式」改成「每輪自己填數量」，按鈕左邊就會出現「本輪抽 ＿ 個」。</li>
+  <li>按抽獎按鈕或 <span class="k">Enter</span> → <b>抽獎機</b>出現：寫著號碼的彩球在圓筒裡滾動幾秒（預設 4 秒），中獎的球一顆顆從底部掉出來排成一列，最後換成大字號碼。趕時間可以按「跳過動畫」、按 <span class="k">Space</span>，或直接點一下動畫。</li>
   <li>布幕最上面是<b>目前獎項</b>，第二排「<b>本組還剩 / 全場還剩</b>」每輪自動更新，主持人看這兩個數字講話。</li>
  </ol>
  <h3>有人不在場</h3>
@@ -376,7 +423,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  </ol>
  <h3>換下一組獎項</h3>
  <ol start="8">
-  <li>本組抽完後，黃色按鈕自動變成「<b>下一組 ▶ ○○</b>」，按下去（或按 <span class="k">Enter</span>）就進入下一組。要跳著抽也可以用左下角的下拉選單選組。</li>
+  <li>本組抽完後，抽獎按鈕自動變成「<b>下一組 ▶ ○○</b>」，按下去（或按 <span class="k">Enter</span>）就進入下一組。要跳著抽也可以用左下角的下拉選單選組。</li>
  </ol>
  <h3>出錯或當機</h3>
  <ol start="9">
@@ -388,7 +435,8 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <ul>
   <li>「<b>號碼池</b>」：把目前還沒中獎的所有號碼攤在布幕上，給大家看。「<b>側欄</b>」：開關右邊的已抽出名單。「<b>設定</b>」：回設定頁改號碼範圍或獎項。</li>
   <li><b>動畫太長或太短</b>：到「設定」頁的「4. 抽獎動畫」，調整彩球先滾幾秒、每顆球掉出來的間隔。改了馬上生效，回抽獎畫面按「取消，回到抽獎畫面」就可以。</li>
-  <li><b>換配色</b>：到「設定」頁的「5. 畫面配色」選一個，例如「聖誕紅綠」。一樣是馬上生效，連接的顯示和操控裝置也會跟著換。</li>
+  <li><b>換配色</b>：到「設定」頁的「5. 畫面配色」選一個，例如「聖誕紅綠」；選「自訂」可以自己挑背景、標題列、號碼格、號碼數字、抽獎按鈕的顏色。一樣是馬上生效，連接的顯示和操控裝置也會跟著換。</li>
+  <li><b>抽獎按鈕的樣子</b>：到「設定」頁的「6. 抽獎方式」，可以在「圓形大按鈕，放中間」和「長條按鈕，放左邊」之間切換。</li>
   <li>「<b>＋ 加獎</b>」（臨時加獎）：選要加到哪一組、填份數，或選「新增一組」填名稱、金額、份數 → 確定。剩餘數立刻更新，加獎會留紀錄。抽完才加也可以，按鈕會重新亮起。</li>
   <li>「<b>清單／匯出</b>」：看全部得獎號碼、棄權名單和加獎紀錄；也可以在清單裡對某個號碼按「棄權補抽」。</li>
  </ul>
@@ -413,7 +461,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <ol>
   <li><b>抽獎那一台</b>：在「<b>連接裝置</b>」裡開啟連接後，按「<b>允許另一台操控</b>」，會出現一組 12 碼的<b>操控碼</b>。關掉視窗，停在抽獎畫面。</li>
   <li><b>操控那一台</b>（手機或平板）：打開同一個網址，在設定頁按「<b>操控模式</b>」，輸入操控碼。也可以在抽獎那一台按「分享操控連結」傳過去，點開就能用。</li>
-  <li>在操控那一台選獎項、調整數量，按黃色按鈕，抽獎那一台就會開始抽。動畫播完後號碼會列出來；有人不在場就點他的號碼，按錯可以撤銷這一輪。</li>
+  <li>在操控那一台選獎項、調整數量，按抽獎按鈕，抽獎那一台就會開始抽。動畫播完後號碼會列出來；有人不在場就點他的號碼，按錯可以撤銷這一輪。</li>
  </ol>
  <ul>
   <li><b>真正抽籤、保存結果的只有抽獎那一台</b>，它要一直開著、停在抽獎畫面。兩台都可以操作，可以同時有好幾台操控；加獎和改設定要在抽獎那一台做。</li>
@@ -573,7 +621,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;'
 function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.version===1&&Array.isArray(o.rounds)&&Array.isArray(o.groups)) S=Object.assign(Core.newState(),o); } }catch(e){} if(!S.rev) S.rev=shortId(); }
 function save(){ S.rev=shortId(); try{ localStorage.setItem(KEY,JSON.stringify(S)); $('saveWarn').classList.add('hidden'); }catch(e){ $('saveWarn').classList.remove('hidden'); } syncQueue(); hostRefresh(); }
 function toast(msg,kind,ms){ const t=$('toast'); t.textContent=msg; t.className='show'+(kind?' '+kind:''); clearTimeout(toastT); toastT=setTimeout(()=>{ t.className=''; },ms||2600); }
-function show(id){ applyTheme(S.theme); document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; renderDraw(); } else renderSetup(); }
+function show(id){ applyTheme(S.theme,S.colors); document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; renderDraw(); } else renderSetup(); }
 function download(name,content,type){ const blob=new Blob([content],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
 function stamp(){ const d=new Date(),p=Core.pad; return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes()); }
 
@@ -602,7 +650,7 @@ function renderSetup(){
   $('listText').value=st.listText||''; $('titleIn').value=S.title||'';
   DG=JSON.parse(JSON.stringify(S.groups));
   renderGroups(); updateSetupInfo();
-  renderAnimCfg(); renderThemes();
+  renderAnimCfg(); renderThemes(); renderOpts();
   $('startBtn').textContent=S.ready?'套用設定，回到抽獎畫面':'開始抽獎（切換到抽獎畫面）';
   $('cancelBtn').classList.toggle('hidden',!S.ready);
 }
@@ -727,20 +775,31 @@ function renderSide(){
   fs.forEach(f=>{ (fbyG[f.groupId]=fbyG[f.groupId]||[]).push(f.num); });
   let html='';
   S.groups.forEach(g=>{ const list=Core.sortList(byG[g.id]||[]),fl=Core.sortList(fbyG[g.id]||[]); if(!list.length&&!fl.length) return;
-    html+='<div class="sg"><div class="sgl"><span style="color:#fff">'+esc(Core.label(g))+'</span><span>'+list.length+'/'+g.count+(g.added?' <i style="color:var(--good);font-style:normal">+'+g.added+'</i>':'')+'</span></div><div class="sgn">'+list.map(esc).join('　')+(fl.length?'　'+fl.map(n=>'<span class="x">'+esc(n)+'</span>').join('　'):'')+'</div></div>'; });
+    html+='<div class="sg"><div class="sgl"><span style="color:var(--hi)">'+esc(Core.label(g))+'</span><span>'+list.length+'/'+g.count+(g.added?' <i style="color:var(--good);font-style:normal">+'+g.added+'</i>':'')+'</span></div><div class="sgn">'+list.map(esc).join('　')+(fl.length?'　'+fl.map(n=>'<span class="x">'+esc(n)+'</span>').join('　'):'')+'</div></div>'; });
   $('sideList').innerHTML=html||'<div class="info">尚未抽出</div>';
   const uniq=new Set(ws.map(w=>w.num)).size;
   const adn=(S.additions||[]).reduce((a,x)=>a+x.n,0);
   $('sideFoot').textContent=ws.length?('已抽出 '+ws.length+' 個　'+(uniq===ws.length?'無重複 ✓':'⚠ 有重複')+(fs.length?'　棄權 '+fs.length:'')+(adn?'　加獎 +'+adn:'')):(adn?'加獎 +'+adn:'');
 }
+// 抽獎方式（設定頁「6. 抽獎方式」）。兩項預設都是開：整組一次抽完、圓形按鈕
+function drawAll(){ return S.drawAll!==false; }
+function roundN(){ const g=curGroup(),rem=g?Core.groupRemaining(S,g):0; return drawAll()?Math.min(25,rem):parseInt($('countIn').value,10); }   // 這一輪要抽幾個
+function renderOpts(){
+  [['optAll',drawAll()],['optRound',S.btnRound!==false]].forEach(o=>Array.from($(o[0]).children).forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===o[1])));
+}
+$('optAll').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.drawAll=b.dataset.v==='1'; save(); renderOpts(); };
+$('optRound').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.btnRound=b.dataset.v==='1'; save(); renderOpts(); };
 function renderControls(){
   const gs=$('groupSel'); gs.innerHTML='';
   S.groups.forEach(g=>{ const o=document.createElement('option'); o.value=g.id; o.textContent=Core.label(g)+'（剩 '+Core.groupRemaining(S,g)+'/'+g.count+'）'; gs.appendChild(o); });
   gs.value=S.currentGroupId||''; gs.disabled=!!anim;
   const g=curGroup(),rem=g?Core.groupRemaining(S,g):0,tot=Core.totalRemaining(S),r=lastRound(),btn=$('drawBtn');
-  if(tot===0){ btn.textContent='全部抽完 🎉'; btn.disabled=true; btn.dataset.mode='done'; }
-  else if(g&&rem===0){ const nid=Core.nextGroupId(S,g.id),ng=Core.groupById(S,nid); btn.textContent='下一組 ▶ '+(ng?Core.label(ng):''); btn.disabled=!!anim; btn.dataset.mode='next'; btn.dataset.next=nid||''; }
-  else { const n=parseInt($('countIn').value,10); btn.innerHTML='抽獎　<b>'+(n>0?n:'?')+'</b> 個 <kbd>Enter</kbd>'; btn.disabled=!!anim; btn.dataset.mode='draw'; }
+  const lab=(a,b)=>'<span class="b1">'+a+'</span>'+(b?'<span class="b2">'+b+'</span>':'');   // 兩段文字：長條按鈕排成一行，圓形按鈕排成上下兩行
+  if(tot===0){ btn.innerHTML=lab('全部抽完 🎉'); btn.disabled=true; btn.dataset.mode='done'; }
+  else if(g&&rem===0){ const nid=Core.nextGroupId(S,g.id),ng=Core.groupById(S,nid); btn.innerHTML=lab('下一組 ▶',esc(ng?Core.label(ng):'')); btn.disabled=!!anim; btn.dataset.mode='next'; btn.dataset.next=nid||''; }
+  else { const n=roundN(); btn.innerHTML=lab('抽獎','<b>'+(n>0?n:'?')+'</b> 個')+'<kbd>Enter</kbd>'; btn.disabled=!!anim; btn.dataset.mode='draw'; }
+  $('ctl').classList.toggle('round',S.btnRound!==false);
+  $('ctl').querySelector('.cnt').classList.toggle('hidden',drawAll());
   $('countIn').disabled=!!anim;
   $('skipBtn').disabled=!anim;
   $('undoBtn').disabled=!r||!!anim;
@@ -754,29 +813,58 @@ function primaryAction(){
   const btn=$('drawBtn'),mode=btn.dataset.mode;
   if(mode==='done') return;
   if(mode==='next'){ if(btn.dataset.next) enterGroup(btn.dataset.next); return; }
-  const n=parseInt($('countIn').value,10);
+  const n=roundN();
   const chk=Core.checkDraw(S,S.currentGroupId,n); if(!chk.ok){ toast(chk.msg,'warn',3600); return; }
   drawRound(n);
 }
 function enterGroup(id){ S.currentGroupId=id; const g=curGroup(),rem=Core.groupRemaining(S,g); if(parseInt($('countIn').value,10)>rem) $('countIn').value=rem; save(); renderDraw(); toast('進入「'+Core.label(g)+'」，共 '+g.count+' 份','good'); }
 function drawRound(n){ const round=Core.draw(S,S.currentGroupId,n); S.lastN=n; poolView=false; save(); renderHeader(); renderStage(); startAnim(round); }
-// 配色。顏色本身在 CSS 的 :root[data-theme=...]；這裡是名稱、設定頁按鈕上的三個色點、瀏覽器工具列的顏色、彩球的顏色
+// 配色。內建配色的顏色在 CSS 的 :root[data-theme=...]；這裡是名稱、彩球的顏色，以及「自訂」起步用的五個主要顏色
 const THEMES={
-  navy:{name:'深藍（預設）',dots:['#0a0f1f','#172040','#ffd166'],bar:'#0a0f1f',balls:['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6']},
-  xmas:{name:'聖誕紅綠',dots:['#0b2619','#a01b28','#ffd166'],bar:'#74131d',balls:['#e23b47','#2fa866','#ffd166','#e9eef0','#b3121f','#5cc08a','#f08a3c','#8fd3b0']}
+  navy:{name:'深藍（預設）',bar:'#0a0f1f',base:{bg:'#0a0f1f',hdr:'#111937',tile:'#172040',num:'#ffd166',btn:'#ffd166'},balls:['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6']},
+  xmas:{name:'聖誕紅綠',bar:'#74131d',base:{bg:'#0b2619',hdr:'#9c1a27',tile:'#a01b28',num:'#ffd166',btn:'#ffd166'},balls:['#e23b47','#2fa866','#ffd166','#e9eef0','#b3121f','#5cc08a','#f08a3c','#8fd3b0']},
+  custom:{name:'自訂',balls:['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6']}
 };
 let theme='navy';   // 目前畫面上的配色（觀看與操控模式會跟著抽獎那一台）
 function themeId(v){ return THEMES.hasOwnProperty(v)?v:'navy'; }
-function applyTheme(v){
-  theme=themeId(v); const root=document.documentElement,m=document.querySelector('meta[name="theme-color"]');
-  if(theme==='navy') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',theme);
-  if(m) m.content=THEMES[theme].bar;
+// ----- 顏色計算：自訂配色只選五個顏色，其餘由這裡推算 -----
+function rgb(c){ const n=parseInt(c.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+function mix(a,b,t){ const x=rgb(a),y=rgb(b); return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+function lum(c){ const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); },p=rgb(c); return .2126*f(p[0])+.7152*f(p[1])+.0722*f(p[2]); }
+function contrast(a,b){ const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }   // 1＝一樣，21＝黑白
+function readable(c,on,dark){ return contrast(c,on)>=3?c:mix(c,dark?'#ffffff':'#000000',.6); }       // 這個顏色放在 on 上面看不清楚的話，調亮或調暗
+function cleanColors(c){ const o={},d=THEMES.navy.base; Object.keys(d).forEach(k=>{ o[k]=c&&/^#[0-9a-f]{6}$/i.test(c[k])?c[k].toLowerCase():d[k]; }); return o; }
+function customVars(c){
+  const dark=lum(c.bg)<.35,fg=dark?'#f7f8fc':'#17202b',hd=lum(c.hdr)<.4,hfg=hd?'#ffffff':'#14181f',veil=rgb(mix(c.bg,'#000000',.55));
+  return {'--bg':c.bg,'--bg2':mix(c.bg,fg,.07),'--tile':c.tile,'--line':mix(c.bg,fg,.24),'--fg':fg,'--muted':mix(fg,c.bg,.35),
+    '--accent':readable(c.num,c.bg,dark),'--num':c.num,'--good':dark?'#5eead4':'#0f766e','--bad':dark?'#ff5a5a':'#c62828','--info':dark?'#7cb4ff':'#1d4ed8',
+    '--bar':mix(c.bg,'#000000',dark?.22:.06),'--panel':mix(c.bg,fg,.04),'--chip':mix(c.bg,fg,.14),'--rule':mix(c.bg,fg,.13),'--fg2':mix(fg,c.bg,.1),'--veil':'rgba('+veil.join(',')+',.92)',
+    '--hdr':c.hdr,'--hdr2':mix(c.hdr,'#000000',.22),'--hdr-fg':hfg,'--hdr-muted':mix(hfg,c.hdr,.25),'--hdr-num':hfg,'--hdr-acc':contrast(c.num,c.hdr)>=3?c.num:hfg,
+    '--tile-line':mix(c.tile,c.num,.5),'--tile-hover':mix(c.tile,c.num,.85),
+    '--drum1':mix(c.bg,fg,.14),'--drum2':mix(c.bg,'#000000',dark?.2:.04),'--rim':mix(c.bg,fg,.45),'--tray':mix(c.bg,fg,.08),
+    '--hi':dark?'#ffffff':'#000000','--btn':c.btn,'--on-btn':lum(c.btn)>.45?'#211a00':'#ffffff',
+    '--danger-fg':dark?'#ff8a8a':'#b3261e','--danger-line':dark?'#7a3030':'#d9a3a0','--warn-fg':dark?'#ffb4b4':'#b3261e'};
+}
+const CUSTOM_KEYS=Object.keys(customVars(THEMES.navy.base));
+function applyTheme(v,cols){
+  theme=themeId(v); const root=document.documentElement,m=document.querySelector('meta[name="theme-color"]'),vars=theme==='custom'?customVars(cleanColors(cols)):null;
+  CUSTOM_KEYS.forEach(k=>{ if(vars) root.style.setProperty(k,vars[k]); else root.style.removeProperty(k); });
+  if(theme==='xmas') root.setAttribute('data-theme',theme); else root.removeAttribute('data-theme');
+  if(m) m.content=vars?vars['--hdr2']:THEMES[theme].bar;
 }
 function renderThemes(){
-  const cur=themeId(S.theme);
-  $('themeList').innerHTML=Object.keys(THEMES).map(id=>'<button data-id="'+id+'"'+(id===cur?' class="on"':'')+'>'+THEMES[id].dots.map(c=>'<i style="background:'+c+'"></i>').join('')+esc(THEMES[id].name)+'</button>').join('');
+  const cur=themeId(S.theme),cols=cleanColors(S.colors),dot=c=>'<i style="background:'+c+'"></i>';
+  $('themeList').innerHTML=Object.keys(THEMES).map(id=>{ const b=id==='custom'?cols:THEMES[id].base; return '<button data-id="'+id+'"'+(id===cur?' class="on"':'')+'>'+dot(b.bg)+dot(b.tile)+dot(b.num)+esc(THEMES[id].name)+'</button>'; }).join('');
+  $('customBox').classList.toggle('hidden',cur!=='custom');
+  if(cur!=='custom') return;
+  Array.from($('colorRow').querySelectorAll('input')).forEach(i=>{ if(document.activeElement!==i) i.value=cols[i.dataset.k]; });
+  const w=[]; if(contrast(cols.num,cols.tile)<3) w.push('「號碼數字」和「號碼格」的顏色太接近，布幕上會看不清楚。');
+  $('colorWarn').textContent=w.join(' '); $('colorWarn').classList.toggle('hidden',!w.length);
 }
-$('themeList').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.theme=themeId(b.dataset.id); save(); applyTheme(S.theme); renderThemes(); };
+function setTheme(id,cols){ S.theme=themeId(id); if(cols) S.colors=cols; save(); applyTheme(S.theme,S.colors); renderThemes(); }
+// 第一次選「自訂」：從目前的配色開始改，不是從頭來
+$('themeList').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const from=THEMES[themeId(S.theme)].base; setTheme(b.dataset.id,b.dataset.id==='custom'&&!S.colors&&from?Object.assign({},from):null); };
+$('colorRow').oninput=e=>{ const k=e.target.dataset.k; if(k) setTheme('custom',Object.assign(cleanColors(S.colors),{[k]:e.target.value})); };
 // 抽獎機動畫：一堆彩球在圓筒裡滾來滾去，每顆球上都有號碼，中獎的球一顆顆從底部掉出來排成一列。
 // 只負責畫面；中獎號碼早就抽好了（nums），動畫何時結束由 startAnim 的計時器決定。
 function runMachine(stage,nums,lead,stagger){
@@ -887,7 +975,7 @@ function startAnim(round,idxs,baseDelay,onDone){
   anim=st; renderControls();
 }
 function skipAnim(){ if(anim) anim.skip(); }
-function afterRound(round){ const g=Core.groupById(S,round.groupId); if(g&&Core.groupRemaining(S,g)===0) toast(Core.totalRemaining(S)===0?'全部獎項抽完 🎉':'「'+Core.label(g)+'」已抽完，按 Enter 進入下一組','good',4000); }
+function afterRound(round){ const g=Core.groupById(S,round.groupId); if(g&&Core.groupRemaining(S,g)===0) toast(Core.totalRemaining(S)===0?'全部獎項抽完 🎉':'「'+Core.label(g)+'」已抽完，按「下一組」繼續','good',4000); }
 async function forfeitSlot(roundId,idx,tileEl){
   const r=S.rounds.find(x=>x.id===roundId); if(!r) return; const sl=r.slots[idx]; if(!sl||sl.status!=='win') return;
   const num=sl.num;
@@ -1021,7 +1109,7 @@ function syncOn(){ return !!(S.sync&&S.sync.on&&S.sync.code); }
 function ctlKey(){ return syncOn()&&S.sync.ctl&&S.sync.ctl.on?S.sync.ctl.key:''; }
 function syncSnapshot(){
   const ws=Core.winners(S),lr=lastRound(),cur=curGroup();
-  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,th:themeId(S.theme),t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
+  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,th:themeId(S.theme),cs:S.theme==='custom'?cleanColors(S.colors):undefined,da:drawAll(),t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
     g:S.groups.map(g=>({i:g.id,l:Core.label(g),c:+g.count||0,w:Core.sortList(ws.filter(w=>w.groupId===g.id).map(w=>w.num))})),
     last:lr?{id:lr.id,l:lr.groupLabel,n:lr.slots.filter(s=>s.status==='win').map(s=>s.num)}:null};
 }
@@ -1211,7 +1299,7 @@ function viewerStart(code){
   viewerStop(); remoteStop();
   const me=V={code:code,snap:null,link:null,lastKey:''};
   setHash('#view='+code); showOnly('viewer'); viewerRender();
-  me.link=joinHost(code,'',d=>{ if(d.s){ me.snap=d.s; applyTheme(d.s.th); viewerRender(); } },viewerStatus);
+  me.link=joinHost(code,'',d=>{ if(d.s){ me.snap=d.s; applyTheme(d.s.th,d.s.cs); viewerRender(); } },viewerStatus);
   hostRefresh();
 }
 $('viewBtn').onclick=async()=>{
@@ -1237,7 +1325,8 @@ function remoteRender(){
   const g=remoteGroup(),rem=left(g),idle=up&&!R.wait&&!R.busy; R.g=g.i;
   $('rSub').innerHTML='本組還剩 <b>'+rem+'</b>　全場還剩 <b>'+s.rem+'</b>';
   $('rGroup').innerHTML=s.g.map(x=>'<option value="'+esc(x.i)+'"'+(left(x)?'':' disabled')+'>'+esc(x.l)+'（剩 '+left(x)+'/'+x.c+'）</option>').join(''); $('rGroup').value=g.i; $('rGroup').disabled=!idle;
-  const top=Math.min(25,rem||1); if(R.n>top) R.n=top;
+  const top=Math.min(25,rem||1); if(R.n>top||s.da) R.n=top;   // s.da＝抽獎那一台設定成整組一次抽完
+  $('rCnt').classList.toggle('hidden',!!s.da); $('rNLabel').classList.toggle('hidden',!!s.da);
   if(document.activeElement!==$('rN')) $('rN').value=R.n;
   $('rN').disabled=$('rMinus').disabled=$('rPlus').disabled=!idle||!rem; if(R.n<=1) $('rMinus').disabled=true; if(R.n>=top) $('rPlus').disabled=true;
   const k=s.g.indexOf(g),nx=rem?null:s.g.slice(k+1).concat(s.g.slice(0,k)).find(left); R.next=nx?nx.i:'';
@@ -1266,7 +1355,7 @@ function remoteGot(d){
   if(d.t==='busy'||d.busy){ R.wait=''; R.busy=true; remoteMsg(''); }
   if(d.t==='hello') R.busy=!!d.busy;
   const s=d.s,old=R.snap; if(!s) return;
-  R.snap=s; applyTheme(s.th); if(!old) R.n=Math.max(1,Math.min(25,s.n||5));
+  R.snap=s; applyTheme(s.th,s.cs); if(!old) R.n=Math.max(1,Math.min(25,s.n||5));
   if(d.t==='list') R.busy=false;
   if(!old||old.r!==s.r){ R.wait=''; R.g=s.g[s.cur]?s.g[s.cur].i:''; remoteMsg(''); }
 }
