@@ -93,7 +93,6 @@ h1{margin:0 0 6px;font-size:26px}
 .sgl{display:flex;justify-content:space-between;gap:6px;color:var(--hi);font-weight:700}
 .sgl span{color:var(--muted);font-weight:400;white-space:nowrap}
 .sgn{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.55;word-break:break-word}
-.sgn .x{color:var(--muted);font-weight:400;text-decoration:line-through}
 .sgn .g{color:var(--good)}
 /* 已領取的號碼格：跟觀看模式一樣變綠色、下面加一行字 */
 .tile{flex-direction:column}
@@ -816,12 +815,11 @@ if(window.ResizeObserver) new ResizeObserver(refit).observe($('stage'));
 function renderSide(){
   const side=$('side'); side.classList.toggle('hidden',S.showSide===false);
   if(S.showSide===false) return;
-  const ws=Core.winners(S),fs=Core.forfeits(S),byG={},fbyG={};
+  const ws=Core.winners(S),fs=Core.forfeits(S),byG={};   // 棄權的號碼不列在這裡（只在最下面算個數），完整名單在「清單／匯出」
   ws.forEach(w=>{ (byG[w.groupId]=byG[w.groupId]||[]).push(w.num); });
-  fs.forEach(f=>{ (fbyG[f.groupId]=fbyG[f.groupId]||[]).push(f.num); });
   let html=''; const cl=S.claimed||{},mark=n=>cl[String(n)]?'<span class="g">'+esc(n)+'✓</span>':esc(n),nc=ws.filter(w=>cl[String(w.num)]).length;   // 已領取的號碼：綠色加打勾
-  S.groups.forEach(g=>{ const list=Core.sortList(byG[g.id]||[]),fl=Core.sortList(fbyG[g.id]||[]); if(!list.length&&!fl.length) return;
-    html+='<div class="sg"><div class="sgl"><span style="color:var(--hi)">'+esc(Core.label(g))+'</span><span>'+list.length+'/'+g.count+(g.added?' <i style="color:var(--good);font-style:normal">+'+g.added+'</i>':'')+'</span></div><div class="sgn">'+list.map(mark).join('　')+(fl.length?'　'+fl.map(n=>'<span class="x">'+esc(n)+'</span>').join('　'):'')+'</div></div>'; });
+  S.groups.forEach(g=>{ const list=Core.sortList(byG[g.id]||[]); if(!list.length) return;
+    html+='<div class="sg"><div class="sgl"><span style="color:var(--hi)">'+esc(Core.label(g))+'</span><span>'+list.length+'/'+g.count+(g.added?' <i style="color:var(--good);font-style:normal">+'+g.added+'</i>':'')+'</span></div><div class="sgn">'+list.map(mark).join('　')+'</div></div>'; });
   $('sideList').innerHTML=html||'<div class="info">尚未抽出</div>';
   const uniq=new Set(ws.map(w=>w.num)).size;
   const adn=(S.additions||[]).reduce((a,x)=>a+x.n,0);
