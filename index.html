@@ -319,9 +319,9 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <div class="card">
    <h2>6. 抽獎方式</h2>
    <p class="note">改了馬上生效。</p>
-   <div class="row"><span class="ol">每一輪抽幾個</span><span class="seg" id="optAll"><button data-v="1">整組一次抽完</button><button data-v="0">每輪自己填數量</button></span></div>
+   <div class="row"><span class="ol">每一輪預設抽幾個</span><span class="seg" id="optAll"><button data-v="1">整組剩下的全部</button><button data-v="0">沿用上一輪的數量</button></span></div>
    <div class="row"><span class="ol">抽獎按鈕</span><span class="seg" id="optRound"><button data-v="1">圓形大按鈕，放中間</button><button data-v="0">長條按鈕，放左邊</button></span></div>
-   <div class="info">「整組一次抽完」時一輪最多 25 個，獎項超過 25 份會分成幾輪抽。</div>
+   <div class="info">這裡只是預設值：抽獎畫面的「本輪抽 ＿ 個」隨時可以改。一輪最多 25 個，獎項超過 25 份會分成幾輪抽。</div>
   </div>
 
   <div class="card">
@@ -449,7 +449,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  </ol>
  <h3>每一輪（主持人說要抽幾個）</h3>
  <ol start="4">
-  <li>下方正中間的圓形<b>抽獎按鈕</b>會寫著這一輪要抽幾個。預設是<b>把這一組獎項一次抽完</b>（一輪最多 25 個，超過會分成幾輪）。想每輪自己決定數量：到「設定」頁的「6. 抽獎方式」改成「每輪自己填數量」，按鈕左邊就會出現「本輪抽 ＿ 個」。</li>
+  <li>下方正中間的圓形<b>抽獎按鈕</b>會寫著這一輪要抽幾個。預設是<b>把這一組獎項一次抽完</b>（一輪最多 25 個，超過會分成幾輪）。想少抽幾個：改按鈕左邊的<b>「本輪抽 ＿ 個」</b>再按抽獎，剩下的下一輪再抽；抽完一輪或換獎項後，數量會回到「這一組剩下的全部」。想讓數量停在上一輪填的數字：到「設定」頁的「6. 抽獎方式」改成「沿用上一輪的數量」。</li>
   <li>按抽獎按鈕或 <span class="k">Enter</span> → <b>抽獎機</b>出現：寫著號碼的彩球在圓筒裡滾動幾秒（預設 4 秒），中獎的球一顆顆從底部掉出來排成一列，最後換成大字號碼。趕時間可以按「跳過動畫」、按 <span class="k">Space</span>，或直接點一下動畫。</li>
   <li>布幕最上面是<b>目前獎項</b>，第二排「<b>本組還剩 / 全場還剩</b>」每輪自動更新，主持人看這兩個數字講話。</li>
  </ol>
@@ -652,6 +652,7 @@ let S=Core.newState();
 let DG=[];            // 設定頁草稿的獎項組
 let anim=null;        // 動畫狀態
 let poolView=false;   // 是否正在顯示號碼池
+let cntKey='';        // 「本輪抽幾個」上次自動填的是哪一組、剩幾份；有變才重填，中間手動改的數字會留著
 let modalRes=null;    // 對話框的回呼
 let toastT=null;
 let syncT=null;       // 送名單給其他裝置的計時器
@@ -659,7 +660,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;'
 function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.version===1&&Array.isArray(o.rounds)&&Array.isArray(o.groups)) S=Object.assign(Core.newState(),o); } }catch(e){} if(!S.rev) S.rev=shortId(); }
 function save(){ S.rev=shortId(); pruneClaims(); try{ localStorage.setItem(KEY,JSON.stringify(S)); $('saveWarn').classList.add('hidden'); }catch(e){ $('saveWarn').classList.remove('hidden'); } syncQueue(); hostRefresh(); }
 function toast(msg,kind,ms){ const t=$('toast'); t.textContent=msg; t.className='show'+(kind?' '+kind:''); clearTimeout(toastT); toastT=setTimeout(()=>{ t.className=''; },ms||2600); }
-function show(id){ applyTheme(S.theme,S.colors); document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; renderDraw(); } else renderSetup(); }
+function show(id){ applyTheme(S.theme,S.colors); document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; cntKey=''; renderDraw(); } else renderSetup(); }
 function download(name,content,type){ const blob=new Blob([content],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
 function stamp(){ const d=new Date(),p=Core.pad; return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes()); }
 
@@ -819,15 +820,22 @@ function renderSide(){
   const adn=(S.additions||[]).reduce((a,x)=>a+x.n,0);
   $('sideFoot').textContent=ws.length?('已抽出 '+ws.length+' 個　'+(uniq===ws.length?'無重複 ✓':'⚠ 有重複')+(nc?'　已領取 '+nc:'')+(fs.length?'　棄權 '+fs.length:'')+(adn?'　加獎 +'+adn:'')):(adn?'加獎 +'+adn:'');
 }
-// 抽獎方式（設定頁「6. 抽獎方式」）。兩項預設都是開：整組一次抽完、圓形按鈕
+// 抽獎方式（設定頁「6. 抽獎方式」）。兩項預設都是開：數量預設整組剩下的全部、圓形按鈕。數量不管哪一種都可以在抽獎畫面改
 function drawAll(){ return S.drawAll!==false; }
-function roundN(){ const g=curGroup(),rem=g?Core.groupRemaining(S,g):0; return drawAll()?Math.min(25,rem):parseInt($('countIn').value,10); }   // 這一輪要抽幾個
+function roundN(){ return parseInt($('countIn').value,10); }   // 這一輪要抽幾個
+function fillCount(){   // 預設「整組剩下的全部」：換獎項或這一組剩下的份數變了，就把數量填回剩下的全部
+  if(!drawAll()){ cntKey=''; return; }
+  const g=curGroup(),rem=g?Core.groupRemaining(S,g):0; if(!rem) return;
+  const key=g.id+':'+rem; if(key===cntKey) return;
+  cntKey=key; $('countIn').value=Math.min(25,rem);
+}
 function renderOpts(){
   [['optAll',drawAll()],['optRound',S.btnRound!==false]].forEach(o=>Array.from($(o[0]).children).forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===o[1])));
 }
 $('optAll').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.drawAll=b.dataset.v==='1'; save(); renderOpts(); };
 $('optRound').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.btnRound=b.dataset.v==='1'; save(); renderOpts(); };
 function renderControls(){
+  fillCount();
   const gs=$('groupSel'); gs.innerHTML='';
   S.groups.forEach(g=>{ const o=document.createElement('option'); o.value=g.id; o.textContent=Core.label(g)+'（剩 '+Core.groupRemaining(S,g)+'/'+g.count+'）'; gs.appendChild(o); });
   gs.value=S.currentGroupId||''; gs.disabled=!!anim;
@@ -837,7 +845,6 @@ function renderControls(){
   else if(g&&rem===0){ const nid=Core.nextGroupId(S,g.id),ng=Core.groupById(S,nid); btn.innerHTML=lab('下一組 ▶',esc(ng?Core.label(ng):'')); btn.disabled=!!anim; btn.dataset.mode='next'; btn.dataset.next=nid||''; }
   else { const n=roundN(); btn.innerHTML=lab('抽獎','<b>'+(n>0?n:'?')+'</b> 個')+'<kbd>Enter</kbd>'; btn.disabled=!!anim; btn.dataset.mode='draw'; }
   $('ctl').classList.toggle('round',S.btnRound!==false);
-  $('ctl').querySelector('.cnt').classList.toggle('hidden',drawAll());
   $('countIn').disabled=!!anim;
   $('skipBtn').disabled=!anim;
   $('undoBtn').disabled=!r||!!anim;
@@ -1545,8 +1552,9 @@ function remoteRender(){
   const g=remoteGroup(),rem=left(g),idle=up&&!R.wait&&!R.busy; R.g=g.i;
   $('rSub').innerHTML='本組還剩 <b>'+rem+'</b>　全場還剩 <b>'+s.rem+'</b>';
   $('rGroup').innerHTML=s.g.map(x=>'<option value="'+esc(x.i)+'"'+(left(x)?'':' disabled')+'>'+esc(x.l)+'（剩 '+left(x)+'/'+x.c+'）</option>').join(''); $('rGroup').value=g.i; $('rGroup').disabled=!idle;
-  const top=Math.min(25,rem||1); if(R.n>top||s.da) R.n=top;   // s.da＝抽獎那一台設定成整組一次抽完
-  $('rCnt').classList.toggle('hidden',!!s.da); $('rNLabel').classList.toggle('hidden',!!s.da);
+  const top=Math.min(25,rem||1),key=g.i+':'+rem;
+  if(!s.da) R.key=''; else if(key!==R.key){ R.key=key; R.n=top; }   // s.da＝抽獎那一台預設「整組剩下的全部」：換獎項或剩下的份數變了才填回去，手動改的數字會留著
+  if(R.n>top) R.n=top; if(!(R.n>=1)) R.n=1;
   if(document.activeElement!==$('rN')) $('rN').value=R.n;
   $('rN').disabled=$('rMinus').disabled=$('rPlus').disabled=!idle||!rem; if(R.n<=1) $('rMinus').disabled=true; if(R.n>=top) $('rPlus').disabled=true;
   const k=s.g.indexOf(g),nx=rem?null:s.g.slice(k+1).concat(s.g.slice(0,k)).find(left); R.next=nx?nx.i:'';
@@ -1590,7 +1598,7 @@ function remoteStop(){ if(!R) return; if(R.link) R.link.stop(); clearTimeout(R.t
 function remoteStart(code){
   code=cleanCode(code); if(code.length!==12){ toast(code.length===6?'這是觀看用的配對碼，操控碼有 12 碼':'操控碼不對，應該有 12 碼','warn',3600); return; }
   viewerStop(); remoteStop();
-  const me=R={snap:null,link:null,g:'',n:5,wait:'',busy:false,denied:false,msg:'',kind:'',timer:null};
+  const me=R={snap:null,link:null,g:'',n:5,key:'',wait:'',busy:false,denied:false,msg:'',kind:'',timer:null};
   try{ localStorage.setItem(LAST_CTL,code); }catch(e){}
   setHash('#control='+code); showOnly('remote'); remoteRender();
   me.link=joinHost(code.slice(0,6),code.slice(6),d=>{ if(R===me) remoteGot(d); },remoteRender);
