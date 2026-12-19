@@ -94,6 +94,13 @@ h1{margin:0 0 6px;font-size:26px}
 .sgl span{color:var(--muted);font-weight:400;white-space:nowrap}
 .sgn{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.55;word-break:break-word}
 .sgn .x{color:var(--muted);font-weight:400;text-decoration:line-through}
+.sgn .g{color:var(--good)}
+/* 已領取的號碼格：跟觀看模式一樣變綠色、下面加一行字 */
+.tile{flex-direction:column}
+.tile .cap{display:none;font-weight:700;line-height:1.2;margin-top:.1em;white-space:nowrap;color:#d9ffe8}
+.tile.got{background:#1b7a43;border-color:#6fdc9c}
+.tile.got .num{color:#fff}
+.tile.got .cap{display:block}
 #side .sf{margin-top:auto;color:var(--good);padding-top:.8vh;border-top:1px dashed var(--line)}
 #ctl{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);background:var(--bar);flex-wrap:wrap}
 #ctl .sep{width:1px;height:28px;background:var(--line);margin:0 2px;flex:none}
@@ -486,7 +493,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  </ol>
  <ul>
   <li>名單是在<b>動畫播完</b>的時候才送出，顯示那一台不會比抽獎那一台早看到結果。棄權補抽、撤銷上一輪、加獎也會跟著更新。</li>
-  <li><b>標記已領取</b>：得獎的人來領獎時，在顯示那一台點一下他的號碼，號碼會變成綠色、下面出現「（已領取）」。按錯了再點一次可以取消。紀錄存在抽獎那一台，所以每一台畫面都會同步；抽獎那一台的「清單／匯出」也能標記，匯出的 CSV 會多一欄「領取」。</li>
+  <li><b>標記已領取</b>：得獎的人來領獎時，在顯示那一台點一下他的號碼，號碼會變成綠色、下面出現「（已領取）」。按錯了再點一次可以取消。紀錄存在抽獎那一台，所以每一台畫面都會同步：抽獎那一台自己的畫面上，已領取的號碼格也會變綠色，右邊的名單會打勾。已領取的號碼不能再棄權補抽。抽獎那一台的「清單／匯出」也能標記，匯出的 CSV 會多一欄「領取」。</li>
  </ul>
  <h3>用另一台操控抽獎（操控模式）</h3>
  <ol>
@@ -772,10 +779,10 @@ function renderStage(){
   if(!r){ renderPool(true); $('roundBar').textContent=S.title||''; return; }
   $('roundBar').textContent=(S.title?S.title+'　·　':'')+'第 '+r.id+' 輪　·　'+r.groupLabel+'　·　抽 '+r.n+' 個　·　'+Core.fmtTime(r.time)+'　·　點號碼＝棄權補抽';
   if(poolView){ renderPool(false); return; }
-  stage.innerHTML='';
+  stage.innerHTML=''; const cl=S.claimed||{};
   r.slots.forEach((sl,i)=>{
-    const t=document.createElement('div'); t.className='tile'+(sl.status==='empty'?' empty':''); t.dataset.i=i;
-    t.innerHTML='<div class="num">'+(sl.status==='empty'?'—':esc(sl.num))+'</div>'+(sl.prev.length?'<div class="badge">補</div>':'');
+    const t=document.createElement('div'); t.className='tile'+(sl.status==='empty'?' empty':'')+(sl.status==='win'&&cl[String(sl.num)]?' got':''); t.dataset.i=i;
+    t.innerHTML='<div class="num">'+(sl.status==='empty'?'—':esc(sl.num))+'</div><div class="cap">（已領取）</div>'+(sl.prev.length?'<div class="badge">補</div>':'');
     t.onclick=()=>{ if(anim){ skipAnim(); return; } if(sl.status!=='win'||modalRes||addOpen()) return; forfeitSlot(r.id,i,t); };
     stage.appendChild(t);
   });
@@ -793,7 +800,7 @@ function fitTiles(r){
   for(let c=1;c<=8&&c<=n;c++){ const rows=Math.ceil(n/c); const w=Math.floor((W-(c-1)*gap)/c),h=Math.floor((H-(rows-1)*gap)/rows); const f=Math.min((w-20)/(maxLen*0.64),h*0.74); if(f>best.f) best={f:f,c:c,w:w,h:h}; }
   const f=Math.max(28,Math.min(380,Math.floor(best.f)));
   stage.style.gap=gap+'px';
-  stage.querySelectorAll('.tile').forEach(t=>{ t.style.width=best.w+'px'; t.style.height=best.h+'px'; t.querySelector('.num').style.fontSize=f+'px'; });
+  stage.querySelectorAll('.tile').forEach(t=>{ t.style.width=best.w+'px'; t.style.height=best.h+'px'; t.querySelector('.num').style.fontSize=f+'px'; t.querySelector('.cap').style.fontSize=Math.max(11,Math.round(f*0.17))+'px'; });
 }
 function refit(){ const r=lastRound(); if(r&&$('draw').classList.contains('active')&&$('stage').querySelector('.tile')) fitTiles(r); }
 window.addEventListener('resize',refit);
@@ -804,13 +811,13 @@ function renderSide(){
   const ws=Core.winners(S),fs=Core.forfeits(S),byG={},fbyG={};
   ws.forEach(w=>{ (byG[w.groupId]=byG[w.groupId]||[]).push(w.num); });
   fs.forEach(f=>{ (fbyG[f.groupId]=fbyG[f.groupId]||[]).push(f.num); });
-  let html='';
+  let html=''; const cl=S.claimed||{},mark=n=>cl[String(n)]?'<span class="g">'+esc(n)+'✓</span>':esc(n),nc=ws.filter(w=>cl[String(w.num)]).length;   // 已領取的號碼：綠色加打勾
   S.groups.forEach(g=>{ const list=Core.sortList(byG[g.id]||[]),fl=Core.sortList(fbyG[g.id]||[]); if(!list.length&&!fl.length) return;
-    html+='<div class="sg"><div class="sgl"><span style="color:var(--hi)">'+esc(Core.label(g))+'</span><span>'+list.length+'/'+g.count+(g.added?' <i style="color:var(--good);font-style:normal">+'+g.added+'</i>':'')+'</span></div><div class="sgn">'+list.map(esc).join('　')+(fl.length?'　'+fl.map(n=>'<span class="x">'+esc(n)+'</span>').join('　'):'')+'</div></div>'; });
+    html+='<div class="sg"><div class="sgl"><span style="color:var(--hi)">'+esc(Core.label(g))+'</span><span>'+list.length+'/'+g.count+(g.added?' <i style="color:var(--good);font-style:normal">+'+g.added+'</i>':'')+'</span></div><div class="sgn">'+list.map(mark).join('　')+(fl.length?'　'+fl.map(n=>'<span class="x">'+esc(n)+'</span>').join('　'):'')+'</div></div>'; });
   $('sideList').innerHTML=html||'<div class="info">尚未抽出</div>';
   const uniq=new Set(ws.map(w=>w.num)).size;
   const adn=(S.additions||[]).reduce((a,x)=>a+x.n,0);
-  $('sideFoot').textContent=ws.length?('已抽出 '+ws.length+' 個　'+(uniq===ws.length?'無重複 ✓':'⚠ 有重複')+(fs.length?'　棄權 '+fs.length:'')+(adn?'　加獎 +'+adn:'')):(adn?'加獎 +'+adn:'');
+  $('sideFoot').textContent=ws.length?('已抽出 '+ws.length+' 個　'+(uniq===ws.length?'無重複 ✓':'⚠ 有重複')+(nc?'　已領取 '+nc:'')+(fs.length?'　棄權 '+fs.length:'')+(adn?'　加獎 +'+adn:'')):(adn?'加獎 +'+adn:'');
 }
 // 抽獎方式（設定頁「6. 抽獎方式」）。兩項預設都是開：整組一次抽完、圓形按鈕
 function drawAll(){ return S.drawAll!==false; }
@@ -1166,6 +1173,7 @@ function afterRound(round){ const g=Core.groupById(S,round.groupId); if(g&&Core.
 async function forfeitSlot(roundId,idx,tileEl){
   const r=S.rounds.find(x=>x.id===roundId); if(!r) return; const sl=r.slots[idx]; if(!sl||sl.status!=='win') return;
   const num=sl.num;
+  if(S.claimed&&S.claimed[String(num)]){ toast(num+' 號已經領取了，不能棄權。如果是標錯，請先到「清單／匯出」取消「已領取」','warn',4500); return; }
   if(tileEl) tileEl.classList.add('sel');
   const ok=await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，之後不會再被抽到；同輪其他號碼不變，剩餘獎項數不變。',ok:'棄權並補抽'});
   if(tileEl) tileEl.classList.remove('sel');
@@ -1315,6 +1323,7 @@ function setClaim(num,on){
   if(on) S.claimed[num]=S.claimed[num]||Date.now(); else delete S.claimed[num];
   save(); tellAll({t:'claims',cl:claimedList()});   // 馬上通知各台，不用等下一份名單（動畫播放中也一樣）
   if(panelOpen()) renderPanel();
+  if($('draw').classList.contains('active')&&!anim){ renderStage(); renderSide(); }   // 抽獎畫面自己也更新；動畫播放中先不動舞台，播完會重畫
 }
 function tell(c,o){ o.now=Date.now(); try{ if(c.open) c.send(o); }catch(e){} }
 function tellAll(o){ if(host) host.conns.forEach(x=>tell(x.c,o)); }
@@ -1391,7 +1400,7 @@ function ctlRun(c){   // 執行一個指令；回傳錯誤訊息，成功＝空�
   if(c.a==='undo'){ if(!lr||lr.id!==c.k) return '這一輪已經不是最後一輪'; ctlClear(); applyUndo(lr); return ''; }
   if(c.a==='forfeit'){
     const i=lr&&lr.id===c.k?lr.slots.findIndex(s=>s.status==='win'&&String(s.num)===String(c.x)):-1;
-    if(i<0) return '最新一輪沒有這個號碼'; ctlClear(); applyForfeit(lr,i); return '';
+    if(i<0) return '最新一輪沒有這個號碼'; if(S.claimed&&S.claimed[String(c.x)]) return c.x+' 號已經領取了，不能棄權'; ctlClear(); applyForfeit(lr,i); return '';
   }
   return '抽獎那一台不認得這個操作，請兩台都重新整理頁面';
 }
@@ -1548,7 +1557,7 @@ function remoteRender(){
   $('rMsg').textContent=R.msg; $('rMsg').className=R.kind;
   const l=s.last; $('rLast').classList.toggle('hidden',!l);
   if(l){ $('rLastLabel').textContent='最新一輪（第 '+l.id+' 輪　'+l.l+'）';
-    $('rNums').innerHTML=l.n.map(n=>'<button>'+esc(n)+'</button>').join(''); Array.from($('rNums').children).forEach((b,i)=>{ b.disabled=!idle; b.onclick=()=>remoteForfeit(l,l.n[i]); });
+    const cl=new Set((s.cl||[]).map(String)); $('rNums').innerHTML=l.n.map(n=>'<button'+(cl.has(String(n))?' class="on" title="已領取"':'')+'>'+esc(n)+(cl.has(String(n))?' ✓':'')+'</button>').join(''); Array.from($('rNums').children).forEach((b,i)=>{ b.disabled=!idle; b.onclick=()=>remoteForfeit(l,l.n[i]); });
     $('rUndo').disabled=!idle; }
 }
 function remoteSend(c){
@@ -1563,6 +1572,7 @@ function remoteSend(c){
   me.timer=setTimeout(()=>{ if(R!==me||me.wait!==c.id) return; me.wait=''; remoteMsg('抽獎那一台沒有回應。請確認它開著、停在抽獎畫面，而且有網路。','bad'); remoteRender(); },12000);
 }
 function remoteGot(d){
+  if(d.t==='claims'){ if(R.snap) R.snap.cl=d.cl; return; }
   if(d.t==='deny'){ R.denied=true; R.link.stop(); try{ localStorage.removeItem(LAST_CTL); }catch(e){} return; }
   if(d.t==='err'){ if(d.id===R.wait){ R.wait=''; remoteMsg(d.msg,'bad'); } return; }
   if(d.t==='busy'||d.busy){ R.wait=''; R.busy=true; remoteMsg(''); }
