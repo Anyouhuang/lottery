@@ -216,6 +216,12 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #rCnt button{font-size:28px;font-weight:800;min-height:60px;padding:0}
 #rN{width:100%;min-width:0;text-align:center;font-size:30px;font-weight:900;color:var(--accent)}
 #rGo{font-size:24px;min-height:84px;margin-top:10px;white-space:normal}
+#rGo .b1{margin-right:.4em}
+/* 圓形的抽獎按鈕：跟抽獎那一台「6. 抽獎方式」的設定一致 */
+#rGo.round{align-self:center;width:clamp(150px,48vw,210px);height:clamp(150px,48vw,210px);min-height:0;border-radius:50%;padding:10px;margin:16px 0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.15;font-size:clamp(22px,6.6vw,30px);box-shadow:0 0 0 6px rgba(128,128,128,.22),0 8px 20px rgba(0,0,0,.4)}
+#rGo.round .b1{margin:0}
+#rGo.round .b2{font-size:.8em;max-width:90%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-all}
+#rGo.round b{font-size:1.5em}
 #rSkip{min-height:48px}
 #rMsg{min-height:1.5em;line-height:1.5;color:var(--muted)}
 #rMsg.bad{color:var(--bad);font-weight:700}
@@ -447,7 +453,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
   <li>「<b>號碼池</b>」：把目前還沒中獎的所有號碼攤在布幕上，給大家看。「<b>側欄</b>」：開關右邊的已抽出名單。「<b>設定</b>」：回設定頁改號碼範圍或獎項。</li>
   <li><b>動畫太長或太短</b>：到「設定」頁的「4. 抽獎動畫」，調整彩球先滾幾秒、每顆球掉出來的間隔。改了馬上生效，回抽獎畫面按「取消，回到抽獎畫面」就可以。</li>
   <li><b>換配色</b>：到「設定」頁的「5. 畫面配色」選一個，例如「聖誕紅綠」；選「自訂」可以自己挑背景、標題列、號碼格、號碼數字、抽獎按鈕的顏色。一樣是馬上生效，連接的顯示和操控裝置也會跟著換。</li>
-  <li><b>抽獎按鈕的樣子</b>：到「設定」頁的「6. 抽獎方式」，可以在「圓形大按鈕，放中間」和「長條按鈕，放左邊」之間切換。</li>
+  <li><b>抽獎按鈕的樣子</b>：到「設定」頁的「6. 抽獎方式」，可以在「圓形大按鈕，放中間」和「長條按鈕，放左邊」之間切換。操控模式的抽獎按鈕也會跟著變成圓形或長條。</li>
   <li>「<b>＋ 加獎</b>」（臨時加獎）：選要加到哪一組、填份數，或選「新增一組」填名稱、金額、份數 → 確定。剩餘數立刻更新，加獎會留紀錄。抽完才加也可以，按鈕會重新亮起。</li>
   <li>「<b>清單／匯出</b>」：看全部得獎號碼、棄權名單和加獎紀錄；也可以在清單裡對某個號碼按「棄權補抽」。</li>
  </ul>
@@ -1123,7 +1129,7 @@ function syncOn(){ return !!(S.sync&&S.sync.on&&S.sync.code); }
 function ctlKey(){ return syncOn()&&S.sync.ctl&&S.sync.ctl.on?S.sync.ctl.key:''; }
 function syncSnapshot(){
   const ws=Core.winners(S),lr=lastRound(),cur=curGroup();
-  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,cl:claimedList(),th:themeId(S.theme),cs:S.theme==='custom'?cleanColors(S.colors):undefined,da:drawAll(),t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
+  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,cl:claimedList(),th:themeId(S.theme),cs:S.theme==='custom'?cleanColors(S.colors):undefined,da:drawAll(),rb:S.btnRound!==false,t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
     g:S.groups.map(g=>({i:g.id,l:Core.label(g),c:+g.count||0,w:Core.sortList(ws.filter(w=>w.groupId===g.id).map(w=>w.num))})),
     last:lr?{id:lr.id,l:lr.groupLabel,n:lr.slots.filter(s=>s.status==='win').map(s=>s.num)}:null};
 }
@@ -1366,7 +1372,9 @@ function remoteRender(){
   if(document.activeElement!==$('rN')) $('rN').value=R.n;
   $('rN').disabled=$('rMinus').disabled=$('rPlus').disabled=!idle||!rem; if(R.n<=1) $('rMinus').disabled=true; if(R.n>=top) $('rPlus').disabled=true;
   const k=s.g.indexOf(g),nx=rem?null:s.g.slice(k+1).concat(s.g.slice(0,k)).find(left); R.next=nx?nx.i:'';
-  $('rGo').textContent=R.busy?'抽獎機滾動中…':R.wait?'傳送中…':s.rem===0?'全部抽完 🎉':rem?'抽獎 '+R.n+' 個':'下一組 ▶ '+nx.l;
+  const lab=(a,b)=>'<span class="b1">'+a+'</span>'+(b?'<span class="b2">'+b+'</span>':'');   // 兩段文字：長條按鈕排成一行，圓形按鈕排成上下兩行
+  $('rGo').innerHTML=R.busy?lab('抽獎機','滾動中…'):R.wait?lab('傳送中…'):s.rem===0?lab('全部抽完 🎉'):rem?lab('抽獎','<b>'+R.n+'</b> 個'):lab('下一組 ▶',esc(nx.l));
+  $('rGo').classList.toggle('round',s.rb!==false);   // s.rb＝抽獎那一台設定成圓形按鈕（舊版沒有這一項，當作圓形）
   $('rGo').disabled=!idle||s.rem===0; $('rSkip').disabled=!R.busy||!up;
   $('rMsg').textContent=R.msg; $('rMsg').className=R.kind;
   const l=s.last; $('rLast').classList.toggle('hidden',!l);
