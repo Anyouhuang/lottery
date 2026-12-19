@@ -321,7 +321,9 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
    <p class="note">改了馬上生效。</p>
    <div class="row"><span class="ol">每一輪預設抽幾個</span><span class="seg" id="optAll"><button data-v="1">整組剩下的全部</button><button data-v="0">沿用上一輪的數量</button></span></div>
    <div class="row"><span class="ol">抽獎按鈕</span><span class="seg" id="optRound"><button data-v="1">圓形大按鈕，放中間</button><button data-v="0">長條按鈕，放左邊</button></span></div>
-   <div class="info">這裡只是預設值：抽獎畫面的「本輪抽 ＿ 個」隨時可以改。一輪最多 25 個，獎項超過 25 份會分成幾輪抽。</div>
+   <div class="row"><span class="ol">棄權的號碼</span><span class="seg" id="optBack"><button data-v="0">不放回號碼池</button><button data-v="1">放回號碼池</button></span></div>
+   <div class="info">「放回號碼池」：棄權補抽換掉的號碼之後還有機會再被抽到（補抽的那一格不會馬上又抽到同一個人）。改了馬上生效，之前棄權的號碼也跟著放回或拿出號碼池。</div>
+   <div class="info">每一輪的數量只是預設值：抽獎畫面的「本輪抽 ＿ 個」隨時可以改。一輪最多 25 個，獎項超過 25 份會分成幾輪抽。</div>
   </div>
 
   <div class="card">
@@ -455,7 +457,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  </ol>
  <h3>有人不在場</h3>
  <ol start="7">
-  <li><b>點布幕上那個號碼</b> → 出現「X 號不在場？」→ 按「棄權並補抽」或 <span class="k">Enter</span> → 抽獎機再滾一次，掉出 1 顆新的球換掉那個號碼。其他號碼不動，剩餘獎項數不變；棄權的號碼之後不會再被抽到。</li>
+  <li><b>點布幕上那個號碼</b> → 出現「X 號不在場？」→ 按「棄權並補抽」或 <span class="k">Enter</span> → 抽獎機再滾一次，掉出 1 顆新的球換掉那個號碼。其他號碼不動，剩餘獎項數不變；棄權的號碼之後不會再被抽到。想讓棄權的人之後還有機會：到「設定」頁的「6. 抽獎方式」把「棄權的號碼」改成「放回號碼池」。</li>
  </ol>
  <h3>換下一組獎項</h3>
  <ol start="8">
@@ -579,7 +581,12 @@ const Core=(function(){
   function label(g){ let a=String(g.amount||'').trim(); if(/^[\d,]+$/.test(a)) a+=' 元'; return [g.name,a].map(x=>String(x||'').trim()).filter(Boolean).join(' ')||'（未命名）'; }
   function groupById(s,id){ return s.groups.find(g=>g.id===id)||null; }
   function drawnSet(s){ const set=new Set(); s.rounds.forEach(r=>r.slots.forEach(sl=>{ if(sl.num!=null) set.add(sl.num); sl.prev.forEach(p=>set.add(p.num)); })); return set; }
-  function eligible(s){ const ex=new Set(s.excluded||[]),d=drawnSet(s); return s.pool.filter(n=>!ex.has(n)&&!d.has(n)); }
+  // 可抽號碼。s.forfeitBack＝棄權的號碼放回號碼池（之後還能被抽到）；skip＝這一次另外不能抽的號碼
+  function eligible(s,skip){
+    const ex=new Set(s.excluded||[]),back=!!s.forfeitBack,d=new Set(skip||[]);
+    s.rounds.forEach(r=>r.slots.forEach(sl=>{ if(sl.num!=null) d.add(sl.num); if(!back) sl.prev.forEach(p=>d.add(p.num)); }));
+    return s.pool.filter(n=>!ex.has(n)&&!d.has(n));
+  }
   function groupWins(s,gid){ let c=0; s.rounds.forEach(r=>{ if(r.groupId===gid) r.slots.forEach(sl=>{ if(sl.status==='win') c++; }); }); return c; }
   function groupRemaining(s,g){ return Math.max(0,(parseInt(g.count,10)||0)-groupWins(s,g.id)); }
   function totalPrizes(s){ return s.groups.reduce((a,g)=>a+(parseInt(g.count,10)||0),0); }
@@ -603,7 +610,7 @@ const Core=(function(){
     const r=s.rounds.find(x=>x.id===roundId); if(!r) return {ok:false,msg:'找不到該輪'};
     const sl=r.slots[slotIdx]; if(!sl||sl.status!=='win') return {ok:false,msg:'該格沒有可棄權的號碼'};
     const t=Date.now(); sl.prev.push({num:sl.num,time:t});
-    const el=eligible(s);
+    const el=eligible(s,sl.prev.map(p=>p.num));   // 這一格棄權過的人不會在這一格又被補抽到
     if(el.length){ sl.num=el[randInt(el.length)]; sl.time=t; sl.status='win'; return {ok:true,num:sl.num}; }
     sl.num=null; sl.status='empty'; return {ok:true,num:null,msg:'已無可補抽的號碼，此獎暫時空缺'};
   }
@@ -720,7 +727,7 @@ function updateSetupInfo(){
   $('poolInfo').textContent=pool.length?'共 '+pool.length+' 個號碼'+(pool.length<=12?'：'+pool.join(' '):''):'尚未設定號碼';
   const total=Core.totalPrizes(T); $('groupsTotal').textContent='獎項合計 '+total+' 份';
   const el=Core.eligible(T).length,drawn=Core.winners(T).length,remain=total-drawn;
-  let msg='可抽號碼 '+el+' 個（號碼池 '+pool.length+' － 已中獎/棄權 '+Core.drawnSet(T).size+'）　｜　獎項共 '+total+' 份，已抽出 '+drawn+' 份';
+  let msg='可抽號碼 '+el+' 個（號碼池 '+pool.length+' － '+(T.forfeitBack?'已中獎 ':'已中獎/棄權 ')+(pool.length-el)+'）　｜　獎項共 '+total+' 份，已抽出 '+drawn+' 份';
   let cls='ok';
   if(!pool.length){ msg='請先設定號碼來源'; cls='warn'; }
   else if(!total){ msg='獎項份數合計為 0，請填份數'; cls='warn'; }
@@ -770,7 +777,7 @@ function renderHeader(){
 function renderPool(withTitle){
   const el=Core.sortList(Core.eligible(S)),stage=$('stage');
   stage.innerHTML='<div class="pv">'+(withTitle?'<div class="ttl">'+esc(S.title||'')+'</div>':'')+
-    '<div class="ph">號碼池　可抽號碼 '+el.length+' 個'+(S.rounds.length?'（已中獎與棄權者不在內）':'')+'</div>'+
+    '<div class="ph">號碼池　可抽號碼 '+el.length+' 個'+(S.rounds.length?(S.forfeitBack?'（已中獎者不在內）':'（已中獎與棄權者不在內）'):'')+'</div>'+
     '<div class="chips">'+el.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+
     (withTitle?'<div class="ph">按 Enter 或「抽獎」開始　·　要改號碼或獎項：右下角「設定」</div>':'')+'</div>';
 }
@@ -830,10 +837,11 @@ function fillCount(){   // 預設「整組剩下的全部」：換獎項或這�
   cntKey=key; $('countIn').value=Math.min(25,rem);
 }
 function renderOpts(){
-  [['optAll',drawAll()],['optRound',S.btnRound!==false]].forEach(o=>Array.from($(o[0]).children).forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===o[1])));
+  [['optAll',drawAll()],['optRound',S.btnRound!==false],['optBack',!!S.forfeitBack]].forEach(o=>Array.from($(o[0]).children).forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===o[1])));
 }
 $('optAll').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.drawAll=b.dataset.v==='1'; save(); renderOpts(); };
 $('optRound').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.btnRound=b.dataset.v==='1'; save(); renderOpts(); };
+$('optBack').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.forfeitBack=b.dataset.v==='1'; save(); renderOpts(); updateSetupInfo(); };
 function renderControls(){
   fillCount();
   const gs=$('groupSel'); gs.innerHTML='';
@@ -1182,7 +1190,7 @@ async function forfeitSlot(roundId,idx,tileEl){
   const num=sl.num;
   if(S.claimed&&S.claimed[String(num)]){ toast(num+' 號已經領取了，不能棄權。如果是標錯，請先到「清單／匯出」取消「已領取」','warn',4500); return; }
   if(tileEl) tileEl.classList.add('sel');
-  const ok=await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，之後不會再被抽到；同輪其他號碼不變，剩餘獎項數不變。',ok:'棄權並補抽'});
+  const ok=await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，'+(S.forfeitBack?'會放回號碼池，之後還有機會被抽到':'之後不會再被抽到')+'；同輪其他號碼不變，剩餘獎項數不變。',ok:'棄權並補抽'});
   if(tileEl) tileEl.classList.remove('sel');
   if(ok) applyForfeit(r,idx);
 }
@@ -1313,7 +1321,7 @@ function syncOn(){ return !!(S.sync&&S.sync.on&&S.sync.code); }
 function ctlKey(){ return syncOn()&&S.sync.ctl&&S.sync.ctl.on?S.sync.ctl.key:''; }
 function syncSnapshot(){
   const ws=Core.winners(S),lr=lastRound(),cur=curGroup();
-  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,cl:claimedList(),th:themeId(S.theme),cs:S.theme==='custom'?cleanColors(S.colors):undefined,da:drawAll(),rb:S.btnRound!==false,t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
+  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,cl:claimedList(),th:themeId(S.theme),cs:S.theme==='custom'?cleanColors(S.colors):undefined,da:drawAll(),rb:S.btnRound!==false,fb:!!S.forfeitBack,t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
     g:S.groups.map(g=>({i:g.id,l:Core.label(g),c:+g.count||0,w:Core.sortList(ws.filter(w=>w.groupId===g.id).map(w=>w.num))})),
     last:lr?{id:lr.id,l:lr.groupLabel,n:lr.slots.filter(s=>s.status==='win').map(s=>s.num)}:null};
 }
@@ -1592,7 +1600,7 @@ function remoteGot(d){
 }
 async function remoteForfeit(l,num){
   const r=R.snap.r;
-  if(await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，之後不會再被抽到。',ok:'棄權並補抽'})) remoteSend({a:'forfeit',k:l.id,x:num,r:r});
+  if(await ask({title:num+' 號不在場？',body:'確定後立刻補抽 1 個新號碼。\n'+num+' 號記為棄權，'+(R.snap.fb?'會放回號碼池，之後還有機會被抽到。':'之後不會再被抽到。'),ok:'棄權並補抽'})) remoteSend({a:'forfeit',k:l.id,x:num,r:r});
 }
 function remoteStop(){ if(!R) return; if(R.link) R.link.stop(); clearTimeout(R.timer); R=null; }
 function remoteStart(code){
