@@ -12,7 +12,18 @@
 <link rel="icon" href="icon-512.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#0a0f1f;--bg2:#141b33;--tile:#172040;--line:#2f3b66;--fg:#f7f8fc;--muted:#a9b2d0;--accent:#ffd166;--good:#5eead4;--bad:#ff5a5a;--info:#7cb4ff}
+/* 配色：所有顏色都從這些變數來。要加新配色，在下面多寫一組 :root[data-theme="名稱"]，再到程式裡的 THEMES 加一筆 */
+:root{--bg:#0a0f1f;--bg2:#141b33;--tile:#172040;--line:#2f3b66;--fg:#f7f8fc;--muted:#a9b2d0;--accent:#ffd166;--good:#5eead4;--bad:#ff5a5a;--info:#7cb4ff;
+  --bar:#0d1328;--panel:#0f1530;--chip:#1e2748;--rule:#1f2850;--fg2:#dfe4f5;--veil:rgba(5,8,20,.92);
+  --hdr:#111937;--hdr2:#0a0f1f;--hdr-muted:var(--muted);--hdr-num:var(--good);
+  --tile-line:var(--line);--tile-hover:#5b6aa3;
+  --drum1:#1c2750;--drum2:#0d1328;--rim:#5b6aa3;--tray:rgba(23,32,64,.75)}
+/* 聖誕紅綠：松綠色的底、紅色的標題列和號碼格、金色的號碼和邊框 */
+:root[data-theme="xmas"]{--bg:#0b2619;--bg2:#12382a;--tile:#a01b28;--line:#2c6a4b;--fg:#fdf8ee;--muted:#b5cdbd;--accent:#ffd166;--good:#86e0a8;--bad:#ff7a7a;--info:#f2c14e;
+  --bar:#081d13;--panel:#0e2f21;--chip:#1b4a36;--rule:#1f4d38;--fg2:#e8f1ea;--veil:rgba(3,16,10,.92);
+  --hdr:#9c1a27;--hdr2:#74131d;--hdr-muted:#f6d9cc;--hdr-num:#ffffff;
+  --tile-line:#d9a441;--tile-hover:#ffe9b0;
+  --drum1:#1a4a36;--drum2:#0a2217;--rim:#d9a441;--tray:rgba(18,56,42,.8)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC","Helvetica Neue",Arial,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:10px;padding:10px 16px;white-space:nowrap}
@@ -24,7 +35,7 @@ button.danger{border-color:#7a3030;color:#ff8a8a}
 button.danger.fill{background:#b3261e;color:#fff;border-color:#b3261e;font-weight:800}
 button.on{border-color:var(--good);color:var(--good)}
 button.sm{padding:4px 10px;font-size:14px;border-radius:8px}
-input,select,textarea{font:inherit;background:#0d1328;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input,select,textarea{font:inherit;background:var(--bar);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
 textarea{width:100%;min-height:110px;resize:vertical;font-family:ui-monospace,Consolas,monospace}
 .screen{display:none;height:100%}
@@ -47,18 +58,18 @@ table.g td.ctl{white-space:nowrap;width:1%}
 h1{margin:0 0 6px;font-size:26px}
 .sub{color:var(--muted);margin:0 0 20px}
 /* ---- 抽獎頁 ---- */
-#hdr{display:flex;flex-direction:column;align-items:center;padding:1.2vh 2vw .6vh;border-bottom:1px solid var(--line);background:linear-gradient(#111937,#0a0f1f)}
+#hdr{display:flex;flex-direction:column;align-items:center;padding:1.2vh 2vw .6vh;border-bottom:1px solid var(--line);background:linear-gradient(var(--hdr),var(--hdr2))}
 #hdr .big{font-size:7.6vmin;font-weight:900;line-height:1.15;color:#fff;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hdr .hrow{display:flex;gap:4vw;align-items:baseline;justify-content:center;flex-wrap:wrap;font-size:3vmin;color:var(--muted);margin-top:.3vh}
+#hdr .hrow{display:flex;gap:4vw;align-items:baseline;justify-content:center;flex-wrap:wrap;font-size:3vmin;color:var(--hdr-muted);margin-top:.3vh}
 #hdr .hk b{font-size:5.6vmin;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 #hdr .hk b.c{color:var(--accent)}
-#hdr .hk b.r{color:var(--good)}
+#hdr .hk b.r{color:var(--hdr-num)}
 #hdr .hk.sm{font-size:2.2vmin}
 #roundBar{text-align:center;color:var(--muted);font-size:2.6vmin;padding:.8vh 0 0;min-height:3.4vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #main{flex:1;min-height:0;display:flex}
 #stage{flex:1;min-width:0;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:1.2vh 2.2vw;position:relative}
-.tile{background:var(--tile);border:.45vmin solid var(--line);border-radius:2vmin;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s,background .15s;overflow:hidden}
-.tile:hover{border-color:#5b6aa3}
+.tile{background:var(--tile);border:.45vmin solid var(--tile-line);border-radius:2vmin;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;transition:border-color .15s,box-shadow .15s,background .15s;overflow:hidden}
+.tile:hover{border-color:var(--tile-hover)}
 .tile .num{font-weight:900;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tile.sel{border-color:var(--bad);box-shadow:0 0 0 .7vmin rgba(255,90,90,.35);background:#2a1620}
 .tile.empty .num{color:var(--muted)}
@@ -72,9 +83,9 @@ h1{margin:0 0 6px;font-size:26px}
 .pv .ttl{font-size:6.5vmin;font-weight:900;color:#fff;text-align:center;line-height:1.2}
 .pv .ph{color:var(--muted);font-size:2.8vmin;text-align:center}
 .pv .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.7vmin;max-width:100%;overflow:auto;padding:0 1vw}
-.pv .chip{background:var(--tile);border:1px solid var(--line);border-radius:.8vmin;padding:.3vmin 1.1vmin;font-size:2.3vmin;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.pv .chip{background:var(--tile);border:1px solid var(--tile-line);border-radius:.8vmin;padding:.3vmin 1.1vmin;font-size:2.3vmin;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 /* 側欄：已抽出名單 */
-#side{width:16vw;min-width:200px;max-width:280px;border-left:1px solid var(--line);background:#0d1328;overflow:auto;padding:1vh 1vw;font-size:clamp(12px,1.9vmin,16px);display:flex;flex-direction:column}
+#side{width:16vw;min-width:200px;max-width:280px;border-left:1px solid var(--line);background:var(--bar);overflow:auto;padding:1vh 1vw;font-size:clamp(12px,1.9vmin,16px);display:flex;flex-direction:column}
 #side .sh{color:var(--muted);letter-spacing:.08em;margin-bottom:.8vh}
 .sg{margin-bottom:1vh}
 .sgl{display:flex;justify-content:space-between;gap:6px;color:#fff;font-weight:700}
@@ -82,52 +93,52 @@ h1{margin:0 0 6px;font-size:26px}
 .sgn{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.55;word-break:break-word}
 .sgn .x{color:var(--muted);font-weight:400;text-decoration:line-through}
 #side .sf{margin-top:auto;color:var(--good);padding-top:.8vh;border-top:1px dashed var(--line)}
-#ctl{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);background:#0d1328;flex-wrap:wrap}
+#ctl{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);background:var(--bar);flex-wrap:wrap}
 #ctl .sep{width:1px;height:28px;background:var(--line);margin:0 2px;flex:none}
 #ctl label{color:var(--muted);font-size:14px;white-space:nowrap}
 #ctl label.n{color:#fff;font-size:18px;font-weight:700}
-#ctl .cnt{display:flex;align-items:center;gap:6px;background:#1a2340;border:2px solid var(--accent);border-radius:12px;padding:3px 10px;flex:none}
+#ctl .cnt{display:flex;align-items:center;gap:6px;background:var(--chip);border:2px solid var(--accent);border-radius:12px;padding:3px 10px;flex:none}
 #ctl button{padding:8px 12px;flex:none}
 
-#countIn{width:92px;font-size:30px;font-weight:900;text-align:center;padding:2px 4px;flex:none;color:var(--accent);border:none;background:#0d1328}
+#countIn{width:92px;font-size:30px;font-weight:900;text-align:center;padding:2px 4px;flex:none;color:var(--accent);border:none;background:var(--bar)}
 #groupSel{max-width:230px;min-width:120px;text-overflow:ellipsis;padding:8px 10px}
 #drawBtn{font-size:20px;padding:8px 22px}
 #drawBtn b{font-size:26px}
 .spacer{flex:1}
-kbd{font:12px ui-monospace,monospace;background:#1e2748;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--muted)}
+kbd{font:12px ui-monospace,monospace;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--muted)}
 /* ---- 清單面板 ---- */
-#panel{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:#0f1530;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .2s;display:flex;flex-direction:column;z-index:20;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+#panel{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .2s;display:flex;flex-direction:column;z-index:20;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
 #panel.open{transform:none}
 #panel .ph{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #panel .ph h2{margin:0;font-size:18px;flex:1}
 #panel .pb{flex:1;overflow:auto;padding:14px 16px}
 #panel h3{font-size:14px;color:var(--muted);margin:16px 0 8px;letter-spacing:.06em}
 table.l{width:100%;border-collapse:collapse;font-size:14px}
-table.l th,table.l td{padding:5px 6px;border-bottom:1px solid #1f2850;text-align:left;vertical-align:middle}
+table.l th,table.l td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
 table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
-.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #1f2850;font-size:14px}
+.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--rule);font-size:14px}
 /* ---- 對話框（不用瀏覽器內建的 confirm，在投影或預覽環境都能用） ---- */
 #modal,#addModal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:40}
-.mbox{background:#141b33;border:2px solid var(--info);border-radius:16px;padding:22px 26px;width:min(600px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mbox{background:var(--bg2);border:2px solid var(--info);border-radius:16px;padding:22px 26px;width:min(600px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .mbox .mt{font-size:clamp(20px,3.4vmin,34px);font-weight:800;margin-bottom:10px}
-.mbox .mb{color:#dfe4f5;font-size:clamp(15px,2.3vmin,22px);line-height:1.6;white-space:pre-line}
+.mbox .mb{color:var(--fg2);font-size:clamp(15px,2.3vmin,22px);line-height:1.6;white-space:pre-line}
 .mbox input{width:100%;margin-top:12px;font-size:18px}
 .mbox .row input,.mbox .row select{margin-top:0}
 .mbox .row label{color:var(--muted)}
 .mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .mbtns button{font-size:17px;padding:10px 22px}
 /* ---- 使用教學 ---- */
-#help{position:fixed;inset:0;background:rgba(5,8,20,.92);z-index:35;overflow:auto;padding:4vh 4vw}
-#help .hb{max-width:900px;margin:0 auto;background:#141b33;border:1px solid var(--line);border-radius:18px;padding:26px 30px 30px}
+#help{position:fixed;inset:0;background:var(--veil);z-index:35;overflow:auto;padding:4vh 4vw}
+#help .hb{max-width:900px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:26px 30px 30px}
 #help h2{margin:0 0 6px;font-size:clamp(22px,3.4vmin,32px)}
 #help h3{margin:22px 0 8px;font-size:clamp(16px,2.4vmin,22px);color:var(--accent)}
 #help ol,#help ul{margin:0;padding-left:1.4em;font-size:clamp(15px,2.2vmin,20px);line-height:1.7}
 #help li{margin:4px 0}
 #help b{color:#fff}
-#help .k{display:inline-block;background:#1e2748;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-weight:700;color:var(--accent)}
+#help .k{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:0 8px;font-weight:700;color:var(--accent)}
 #help .top{display:flex;align-items:center;gap:12px}
 #help .top .spacer{flex:1}
-#toast{position:fixed;left:50%;top:20vh;transform:translateX(-50%);background:#1b2447;border:2px solid var(--info);color:#fff;padding:14px 26px;border-radius:14px;font-size:3.2vmin;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:20vh;transform:translateX(-50%);background:var(--chip);border:2px solid var(--info);color:#fff;padding:14px 26px;border-radius:14px;font-size:3.2vmin;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.warn{border-color:var(--bad);background:#3a1620}
 #toast.good{border-color:var(--good);background:#0f2e2a}
@@ -143,16 +154,16 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #syncModal .info b{color:#fff}
 #ctlAllow{margin-top:8px}
 /* 觀看模式：另一台裝置上給大家看的得獎名單 */
-#vHdr{display:flex;flex-direction:column;align-items:center;padding:1.4vh 2vw 1vh;border-bottom:1px solid var(--line);background:linear-gradient(#111937,#0a0f1f)}
+#vHdr{display:flex;flex-direction:column;align-items:center;padding:1.4vh 2vw 1vh;border-bottom:1px solid var(--line);background:linear-gradient(var(--hdr),var(--hdr2))}
 #vTitle{font-size:6vmin;font-weight:900;line-height:1.15;color:#fff;text-align:center}
-#vSub{font-size:2.6vmin;color:var(--muted);margin-top:.3vh}
+#vSub{font-size:2.6vmin;color:var(--hdr-muted);margin-top:.3vh}
 #vBody{flex:1;min-height:0;overflow:auto;padding:1.8vh 2.4vw;display:flex;flex-direction:column;gap:1.8vh}
 #vWait{margin:auto;text-align:center;color:var(--muted);font-size:3.2vmin;line-height:1.8}
 #vWait b{color:var(--accent);font:900 6vmin ui-monospace,Consolas,monospace;letter-spacing:.14em}
 #vLast{background:var(--bg2);border:.4vmin solid var(--accent);border-radius:2vmin;padding:1.4vh 1.6vw 2vh;text-align:center}
 #vLast .ll{font-size:3.6vmin;font-weight:800;color:#fff}
 #vLast .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vmin 1.8vmin;margin-top:1.2vh;font-size:9vmin}
-#vLast .ln span{font-size:1em;font-weight:900;line-height:1;color:var(--accent);background:var(--tile);border:.35vmin solid var(--line);border-radius:1.6vmin;padding:1.2vmin 2.4vmin;font-variant-numeric:tabular-nums}
+#vLast .ln span{font-size:1em;font-weight:900;line-height:1;color:var(--accent);background:var(--tile);border:.35vmin solid var(--tile-line);border-radius:1.6vmin;padding:1.2vmin 2.4vmin;font-variant-numeric:tabular-nums}
 #vLast .ln span.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 #vGroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,36vmin),1fr));gap:1.6vmin}
 .vg{background:var(--bg2);border:1px solid var(--line);border-radius:1.6vmin;padding:1.2vmin 1.8vmin}
@@ -163,9 +174,9 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 .vg .vn.none{font-size:2.6vmin;font-weight:500;color:var(--muted);word-spacing:normal}
 #panel:not(.open){box-shadow:none}   /* 收起來時陰影不要露在畫面右緣 */
 /* 操控模式：單手拿手機也好按 */
-#rHdr{text-align:center;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#111937,#0a0f1f)}
+#rHdr{text-align:center;padding:12px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(var(--hdr),var(--hdr2))}
 #rTitle{font-size:20px;font-weight:800;color:#fff}
-#rSub{font-size:16px;color:var(--muted)}
+#rSub{font-size:16px;color:var(--hdr-muted)}
 #rSub b{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
 #rBody{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;touch-action:manipulation}
 #rWait{margin:auto;text-align:center;color:var(--muted);line-height:1.9}
@@ -182,9 +193,12 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
 #rLast{border-top:1px solid var(--line);padding-top:8px}
 #rNums{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #rNums button{font-size:22px;font-weight:800;min-width:64px;min-height:50px;color:var(--accent);font-variant-numeric:tabular-nums}
-#vBar,#rBar{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--line);background:#0d1328;font-size:14px;color:var(--muted)}
+#vBar,#rBar{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--line);background:var(--bar);font-size:14px;color:var(--muted)}
 #vBar .dot,#rBar .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
 #vBar.ok .dot,#rBar.ok .dot{background:var(--good)}
+/* 設定頁的配色按鈕 */
+#themeList button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px}
+#themeList i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.45);flex:none}
 </style>
 </head>
 <body>
@@ -234,6 +248,12 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
      <select id="animGap"><option value="0.5">快</option><option value="1">一般</option><option value="2">慢</option></select>
    </div>
    <div class="info" id="animInfo"></div>
+  </div>
+
+  <div class="card">
+   <h2>5. 畫面配色</h2>
+   <p class="note">改了馬上生效。用「連接裝置」時，顯示名單和操控的那幾台也會跟著換成同一個配色。</p>
+   <div class="row" id="themeList"></div>
   </div>
 
   <div class="card">
@@ -368,6 +388,7 @@ table.l td.n{font-weight:800;font-size:17px;color:var(--accent)}
  <ul>
   <li>「<b>號碼池</b>」：把目前還沒中獎的所有號碼攤在布幕上，給大家看。「<b>側欄</b>」：開關右邊的已抽出名單。「<b>設定</b>」：回設定頁改號碼範圍或獎項。</li>
   <li><b>動畫太長或太短</b>：到「設定」頁的「4. 抽獎動畫」，調整彩球先滾幾秒、每顆球掉出來的間隔。改了馬上生效，回抽獎畫面按「取消，回到抽獎畫面」就可以。</li>
+  <li><b>換配色</b>：到「設定」頁的「5. 畫面配色」選一個，例如「聖誕紅綠」。一樣是馬上生效，連接的顯示和操控裝置也會跟著換。</li>
   <li>「<b>＋ 加獎</b>」（臨時加獎）：選要加到哪一組、填份數，或選「新增一組」填名稱、金額、份數 → 確定。剩餘數立刻更新，加獎會留紀錄。抽完才加也可以，按鈕會重新亮起。</li>
   <li>「<b>清單／匯出</b>」：看全部得獎號碼、棄權名單和加獎紀錄；也可以在清單裡對某個號碼按「棄權補抽」。</li>
  </ul>
@@ -552,7 +573,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;'
 function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.version===1&&Array.isArray(o.rounds)&&Array.isArray(o.groups)) S=Object.assign(Core.newState(),o); } }catch(e){} if(!S.rev) S.rev=shortId(); }
 function save(){ S.rev=shortId(); try{ localStorage.setItem(KEY,JSON.stringify(S)); $('saveWarn').classList.add('hidden'); }catch(e){ $('saveWarn').classList.remove('hidden'); } syncQueue(); hostRefresh(); }
 function toast(msg,kind,ms){ const t=$('toast'); t.textContent=msg; t.className='show'+(kind?' '+kind:''); clearTimeout(toastT); toastT=setTimeout(()=>{ t.className=''; },ms||2600); }
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; renderDraw(); } else renderSetup(); }
+function show(id){ applyTheme(S.theme); document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); if(id==='draw'){ $('countIn').value=S.lastN||5; renderDraw(); } else renderSetup(); }
 function download(name,content,type){ const blob=new Blob([content],{type:type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
 function stamp(){ const d=new Date(),p=Core.pad; return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes()); }
 
@@ -581,7 +602,7 @@ function renderSetup(){
   $('listText').value=st.listText||''; $('titleIn').value=S.title||'';
   DG=JSON.parse(JSON.stringify(S.groups));
   renderGroups(); updateSetupInfo();
-  renderAnimCfg();
+  renderAnimCfg(); renderThemes();
   $('startBtn').textContent=S.ready?'套用設定，回到抽獎畫面':'開始抽獎（切換到抽獎畫面）';
   $('cancelBtn').classList.toggle('hidden',!S.ready);
 }
@@ -739,7 +760,23 @@ function primaryAction(){
 }
 function enterGroup(id){ S.currentGroupId=id; const g=curGroup(),rem=Core.groupRemaining(S,g); if(parseInt($('countIn').value,10)>rem) $('countIn').value=rem; save(); renderDraw(); toast('進入「'+Core.label(g)+'」，共 '+g.count+' 份','good'); }
 function drawRound(n){ const round=Core.draw(S,S.currentGroupId,n); S.lastN=n; poolView=false; save(); renderHeader(); renderStage(); startAnim(round); }
-const BALL_COLORS=['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6'];
+// 配色。顏色本身在 CSS 的 :root[data-theme=...]；這裡是名稱、設定頁按鈕上的三個色點、瀏覽器工具列的顏色、彩球的顏色
+const THEMES={
+  navy:{name:'深藍（預設）',dots:['#0a0f1f','#172040','#ffd166'],bar:'#0a0f1f',balls:['#ff5a5a','#ffd166','#5eead4','#7cb4ff','#c792ea','#ff9f43','#7bd88f','#ff7eb6']},
+  xmas:{name:'聖誕紅綠',dots:['#0b2619','#a01b28','#ffd166'],bar:'#74131d',balls:['#e23b47','#2fa866','#ffd166','#e9eef0','#b3121f','#5cc08a','#f08a3c','#8fd3b0']}
+};
+let theme='navy';   // 目前畫面上的配色（觀看與操控模式會跟著抽獎那一台）
+function themeId(v){ return THEMES.hasOwnProperty(v)?v:'navy'; }
+function applyTheme(v){
+  theme=themeId(v); const root=document.documentElement,m=document.querySelector('meta[name="theme-color"]');
+  if(theme==='navy') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',theme);
+  if(m) m.content=THEMES[theme].bar;
+}
+function renderThemes(){
+  const cur=themeId(S.theme);
+  $('themeList').innerHTML=Object.keys(THEMES).map(id=>'<button data-id="'+id+'"'+(id===cur?' class="on"':'')+'>'+THEMES[id].dots.map(c=>'<i style="background:'+c+'"></i>').join('')+esc(THEMES[id].name)+'</button>').join('');
+}
+$('themeList').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.theme=themeId(b.dataset.id); save(); applyTheme(S.theme); renderThemes(); };
 // 抽獎機動畫：一堆彩球在圓筒裡滾來滾去，每顆球上都有號碼，中獎的球一顆顆從底部掉出來排成一列。
 // 只負責畫面；中獎號碼早就抽好了（nums），動畫何時結束由 startAnim 的計時器決定。
 function runMachine(stage,nums,lead,stagger){
@@ -747,6 +784,8 @@ function runMachine(stage,nums,lead,stagger){
   const W=stage.clientWidth,H=stage.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1),n=nums.length;
   cv.width=Math.max(1,Math.round(W*dpr)); cv.height=Math.max(1,Math.round(H*dpr));
   const g=cv.getContext('2d'); g.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement),ink=n=>css.getPropertyValue(n).trim(),COLORS=THEMES[theme].balls;   // 抽獎機的顏色跟著目前的配色
+  const C={line:ink('--line'),tray:ink('--tray'),drum1:ink('--drum1'),drum2:ink('--drum2'),rim:ink('--rim')};
   // 圓筒
   const R=Math.max(30,Math.min(W*0.3,H*0.3)),cx=W/2,cy=R+H*0.03,gateY=cy+R;
   const M=Math.max(n,Math.min(48,Core.eligible(S).length+n)),r=R*Math.min(0.17,Math.sqrt(0.42/M));
@@ -759,7 +798,7 @@ function runMachine(stage,nums,lead,stagger){
   const balls=[],out=[];
   // 球上的號碼：前 n 顆是這一輪的中獎號碼（k＝第幾個掉出來），其餘從還沒中獎的號碼裡隨機挑
   const rest=Core.eligible(S).slice(); for(let i=rest.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),t=rest[i]; rest[i]=rest[j]; rest[j]=t; }
-  for(let i=0;i<M;i++){ const a=Math.random()*6.2832,d=Math.sqrt(Math.random())*(R-r); balls.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:(Math.random()-.5)*R*4,vy:(Math.random()-.5)*R*4,c:BALL_COLORS[i%BALL_COLORS.length],label:i<n?nums[i]:rest[i-n],k:i<n?i:-1}); }
+  for(let i=0;i<M;i++){ const a=Math.random()*6.2832,d=Math.sqrt(Math.random())*(R-r); balls.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,vx:(Math.random()-.5)*R*4,vy:(Math.random()-.5)*R*4,c:COLORS[i%COLORS.length],label:i<n?nums[i]:rest[i-n],k:i<n?i:-1}); }
   function step(dt){
     const G=R*7;
     for(const b of balls){
@@ -798,14 +837,14 @@ function runMachine(stage,nums,lead,stagger){
     g.clearRect(0,0,W,H);
     const lw=Math.max(2,R*0.035);
     // 出球區與出口滑道
-    g.strokeStyle='#2f3b66'; g.lineWidth=lw*.7; g.beginPath(); g.moveTo(cx-r*1.35,gateY); g.lineTo(cx-r*1.35,trayTop-cell*.1); g.moveTo(cx+r*1.35,gateY); g.lineTo(cx+r*1.35,trayTop-cell*.1); g.stroke();
+    g.strokeStyle=C.line; g.lineWidth=lw*.7; g.beginPath(); g.moveTo(cx-r*1.35,gateY); g.lineTo(cx-r*1.35,trayTop-cell*.1); g.moveTo(cx+r*1.35,gateY); g.lineTo(cx+r*1.35,trayTop-cell*.1); g.stroke();
     const tw=Math.min(W*0.96,cols*cell+cell*.5),th=rowsUsed*cell+cell*.2,tx=W/2-tw/2,ty=trayTop+trayH/2-th/2;
-    g.fillStyle='rgba(23,32,64,.75)'; g.beginPath(); if(g.roundRect) g.roundRect(tx,ty,tw,th,Math.min(th/2,cell*.6)); else g.rect(tx,ty,tw,th); g.fill(); g.stroke();
+    g.fillStyle=C.tray; g.beginPath(); if(g.roundRect) g.roundRect(tx,ty,tw,th,Math.min(th/2,cell*.6)); else g.rect(tx,ty,tw,th); g.fill(); g.stroke();
     // 圓筒與裡面的球
-    const bg=g.createRadialGradient(cx,cy-R*.3,R*.1,cx,cy,R); bg.addColorStop(0,'#1c2750'); bg.addColorStop(1,'#0d1328');
+    const bg=g.createRadialGradient(cx,cy-R*.3,R*.1,cx,cy,R); bg.addColorStop(0,C.drum1); bg.addColorStop(1,C.drum2);
     g.beginPath(); g.arc(cx,cy,R,0,6.2832); g.fillStyle=bg; g.fill();
     for(const b of balls) ball(b.x,b.y,r,b.c,b.label);
-    g.beginPath(); g.arc(cx,cy,R,0,6.2832); g.strokeStyle='#5b6aa3'; g.lineWidth=lw; g.stroke();
+    g.beginPath(); g.arc(cx,cy,R,0,6.2832); g.strokeStyle=C.rim; g.lineWidth=lw; g.stroke();
     g.beginPath(); g.arc(cx,cy,R*.9,3.5,4.5); g.strokeStyle='rgba(255,255,255,.28)'; g.lineWidth=lw*.8; g.lineCap='round'; g.stroke(); g.lineCap='butt';
     // 已掉出的球
     for(const o of out){
@@ -982,7 +1021,7 @@ function syncOn(){ return !!(S.sync&&S.sync.on&&S.sync.code); }
 function ctlKey(){ return syncOn()&&S.sync.ctl&&S.sync.ctl.on?S.sync.ctl.key:''; }
 function syncSnapshot(){
   const ws=Core.winners(S),lr=lastRound(),cur=curGroup();
-  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
+  return {v:1,ts:Date.now(),r:S.rev,n:S.lastN||5,th:themeId(S.theme),t:S.title||'',cur:cur?S.groups.indexOf(cur):-1,rem:Core.totalRemaining(S),
     g:S.groups.map(g=>({i:g.id,l:Core.label(g),c:+g.count||0,w:Core.sortList(ws.filter(w=>w.groupId===g.id).map(w=>w.num))})),
     last:lr?{id:lr.id,l:lr.groupLabel,n:lr.slots.filter(s=>s.status==='win').map(s=>s.num)}:null};
 }
@@ -1172,7 +1211,7 @@ function viewerStart(code){
   viewerStop(); remoteStop();
   const me=V={code:code,snap:null,link:null,lastKey:''};
   setHash('#view='+code); showOnly('viewer'); viewerRender();
-  me.link=joinHost(code,'',d=>{ if(d.s){ me.snap=d.s; viewerRender(); } },viewerStatus);
+  me.link=joinHost(code,'',d=>{ if(d.s){ me.snap=d.s; applyTheme(d.s.th); viewerRender(); } },viewerStatus);
   hostRefresh();
 }
 $('viewBtn').onclick=async()=>{
@@ -1227,7 +1266,7 @@ function remoteGot(d){
   if(d.t==='busy'||d.busy){ R.wait=''; R.busy=true; remoteMsg(''); }
   if(d.t==='hello') R.busy=!!d.busy;
   const s=d.s,old=R.snap; if(!s) return;
-  R.snap=s; if(!old) R.n=Math.max(1,Math.min(25,s.n||5));
+  R.snap=s; applyTheme(s.th); if(!old) R.n=Math.max(1,Math.min(25,s.n||5));
   if(d.t==='list') R.busy=false;
   if(!old||old.r!==s.r){ R.wait=''; R.g=s.g[s.cur]?s.g[s.cur].i:''; remoteMsg(''); }
 }
